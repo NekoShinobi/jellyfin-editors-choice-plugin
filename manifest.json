@@ -9,6 +9,22 @@
     "imageUrl": "https://raw.githubusercontent.com/NekoShinobi/jellyfin-editors-choice-plugin/main/logo.png",
     "versions": [
       {
+        "changelog": "Merge pull request #2 from NekoShinobi/deps/bundle-updates\n\nchore(deps): update dependencies",
+        "targetAbi": "12.0.0.0",
+        "version": "2.0.0.37",
+        "sourceUrl": "https://github.com/NekoShinobi/jellyfin-editors-choice-plugin/releases/download/2.0.0.37/EditorsChoicePlugin_2.0.0.37.zip",
+        "checksum": "D505527AB731D4D404C47E3A18DD8AB3",
+        "timestamp": "2026-12-26T22:33:02Z"
+      },
+      {
+        "changelog": "Merge pull request #2 from NekoShinobi/deps/bundle-updates\n\nchore(deps): update dependencies",
+        "targetAbi": "10.11.0.0",
+        "version": "1.5.2.37",
+        "sourceUrl": "https://github.com/NekoShinobi/jellyfin-editors-choice-plugin/releases/download/2.0.0.37/EditorsChoicePlugin_1.5.2.37.zip",
+        "checksum": "B9A2394F29DBA994D67B0AEBE7A1542E",
+        "timestamp": "2026-12-26T22:33:02Z"
+      },
+      {
         "changelog": "Merge pull request #1 from NekoShinobi/agent/dotnet-codex-agent/7e5f1ca7b5ce\n\nMerge upstream main to fix the initial slide offset",
         "targetAbi": "12.0.0.0",
         "version": "2.0.0.35",
