@@ -21,7 +21,13 @@
   <ItemGroup>
     <EmbeddedResource Include="Configuration\configPage.html" />
     <EmbeddedResource Include="Configuration\configPage.js" />
+    <EmbeddedResource Include="Configuration\Strings\*.json" />
     <EmbeddedResource Include="Api\client.js" />
+    <!-- Splide 4.1.4, unmodified from the npm package. Served by the plugin so the banner
+         never loads code from a CDN. LICENSE is kept with it as the MIT licence requires. -->
+    <EmbeddedResource Include="Vendor\Splide\splide.min.js" LogicalName="EditorsChoicePlugin.Vendor.Splide.splide.min.js" />
+    <EmbeddedResource Include="Vendor\Splide\splide.min.css" LogicalName="EditorsChoicePlugin.Vendor.Splide.splide.min.css" />
+    <EmbeddedResource Include="Vendor\Splide\LICENSE" LogicalName="EditorsChoicePlugin.Vendor.Splide.LICENSE" />
   </ItemGroup>
 
   <PropertyGroup>

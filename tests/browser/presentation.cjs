@@ -15,8 +15,19 @@ async function home(browser, data = {}, options = {}) {
     });
     page.on('pageerror', error => errors.push(error.message));
     let libraryAttempts = 0;
+    page.libraryRequests = [];
     await page.route('**/*', route => {
-        if (route.request().url().endsWith('/splide.min.js')) {
+        const url = route.request().url();
+        // Splide ships with the plugin; the banner must never reach a CDN.
+        if (new URL(url).hostname === 'cdn.jsdelivr.net') {
+            errors.push('Requested ' + url);
+            return route.abort();
+        }
+        if (/\/splide\.min\.(js|css)$/.test(url)) page.libraryRequests.push(url);
+        if (options.scriptUrl && url === options.scriptUrl) {
+            return route.fulfill({ contentType: 'application/javascript', body: "const editorsChoiceBootstrap = " + JSON.stringify({ bannerHeight: 360, ...data }) + ";\n" + client });
+        }
+        if (url.endsWith('/splide.min.js')) {
             if (options.failLibrary && libraryAttempts++ === 0) return route.abort();
             return route.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(splideRoot, 'dist/js/splide.min.js'), 'utf8') });
         }
@@ -49,7 +60,8 @@ async function home(browser, data = {}, options = {}) {
         const Original = window.Splide;
         if (Original) window.Splide = function (...args) { window.testSlider = new Original(...args); return window.testSlider; };
     }, { data, options });
-    await page.addScriptTag({ content: "const editorsChoiceBootstrap = " + JSON.stringify({ bannerHeight: 360, ...data }) + ";\n" + client });
+    if (options.scriptUrl) await page.addScriptTag({ url: options.scriptUrl });
+    else await page.addScriptTag({ content: "const editorsChoiceBootstrap = " + JSON.stringify({ bannerHeight: 360, ...data }) + ";\n" + client });
     if (options.defer || options.fail || options.failLibrary || data.favourites?.length === 0) return page;
     await page.waitForSelector('.editorsChoiceAdded .splide.is-initialized');
     await page.waitForFunction(() => !document.querySelector('.editorsChoiceIsLoading'));
@@ -321,12 +333,21 @@ async function expectHeight(page, expected) {
         await failed.waitForSelector('.splide.is-initialized');
         await failed.waitForFunction(() => !document.querySelector('.editorsChoiceIsLoading'));
         await failed.close();
-        const dependency = await home(browser, { enableThemeVideos: false }, { failLibrary: true });
-        await dependency.waitForSelector('.editorsChoiceMessageText');
-        await dependency.getByRole('button', { name: 'Retry' }).click();
-        await dependency.waitForSelector('.splide.is-initialized');
-        await dependency.waitForFunction(() => !document.querySelector('.editorsChoiceIsLoading'));
-        await dependency.close();
+        // The plugin serves Splide next to its script, under any base path. An inline copy
+        // of the script falls back to Jellyfin's server address.
+        for (const [scriptUrl, libraryBase] of [
+            ['http://banner.test/jellyfin/EditorsChoice/script', 'http://banner.test/jellyfin/EditorsChoice/'],
+            [undefined, 'http://banner.test/EditorsChoice/'],
+        ]) {
+            const dependency = await home(browser, { enableThemeVideos: false }, { failLibrary: true, scriptUrl });
+            await dependency.waitForSelector('.editorsChoiceMessageText');
+            await dependency.getByRole('button', { name: 'Retry' }).click();
+            await dependency.waitForSelector('.splide.is-initialized');
+            await dependency.waitForFunction(() => !document.querySelector('.editorsChoiceIsLoading'));
+            assert.deepEqual([...new Set(dependency.libraryRequests)].sort(),
+                [libraryBase + 'splide.min.css', libraryBase + 'splide.min.js']);
+            await dependency.close();
+        }
         console.log('PASS early skeleton, stable hydration, fonts, empty state, API and dependency retry');
 
         const appearanceItem = {
@@ -480,7 +501,16 @@ async function expectHeight(page, expected) {
         await settings.route('http://settings.test/**', route => route.fulfill({ contentType: 'text/html',
             body: fs.readFileSync(path.join(root, 'EditorsChoicePlugin/Configuration/configPage.html'), 'utf8') }));
         await settings.goto('http://settings.test/');
+        // Jellyfin's desktop dashboard clips the content wrapper below a fixed app bar.
+        await settings.addStyleTag({ content: `
+            body { margin: 0; padding-top: 48px; }
+            .MuiAppBar-positionFixed { position: fixed; inset: 0 0 auto; height: 48px; }
+            .type-interior > div[data-role=content] { overflow: hidden; }
+        ` });
         await settings.evaluate(() => {
+            const appBar = document.createElement('header');
+            appBar.className = 'MuiAppBar-positionFixed';
+            document.body.prepend(appBar);
             window.config = { Mode: 'RANDOM', BannerHeight: 500, UseHeroLayout: true, EnableAutoplay: true, ShowPlayButton: true,
                 AutoplayInterval: 10, RandomMediaCount: 5, MinimumRating: 0, MinimumCriticRating: 0 };
             window.ApiClient = { getPluginConfiguration: async () => window.config,
@@ -505,6 +535,16 @@ async function expectHeight(page, expected) {
         assert.equal(await settings.locator('#BannerPreviewPanel').isVisible(), false);
         assert.equal(await status(), 'All changes saved');
         assert.equal(await settings.locator('#EditorsChoiceDiscard').isDisabled(), true);
+        await openTab('style');
+        const header = settings.locator('.editorsChoiceSettingsHeader');
+        const tabs = await header.boundingBox();
+        const firstCard = await settings.locator('#EditorsChoicePanel-style .editorsChoiceGroup').first().boundingBox();
+        assert.ok(firstCard.y - (tabs.y + tabs.height) >= 16, 'Leave space below the sticky tabs');
+        assert.equal((await settings.locator('#BannerPreviewPanel').boundingBox()).y, firstCard.y);
+        await settings.evaluate(() => window.scrollTo(0, 300));
+        assert.equal((await header.boundingBox()).y, 48, 'Keep the tabs below the dashboard bar when scrolling');
+        await openTab('content');
+        assert.equal(await settings.evaluate(() => window.scrollY), 0, 'Show the first row of the newly selected tab');
         // Arrow keys move between tabs.
         await settings.focus('#EditorsChoiceTab-content');
         await settings.keyboard.press('ArrowLeft');

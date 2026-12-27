@@ -2956,36 +2956,49 @@ function bannerPresentation(data, element) {
     };
 }
 
+// Splide ships with the plugin and is served next to this script, so the banner needs
+// no third-party CDN. Captured now: currentScript is only set while the script first runs.
+const editorsChoiceScriptUrl = document.currentScript?.src || "";
+
+async function splideUrl(file) {
+    if (editorsChoiceScriptUrl) return new URL(file, editorsChoiceScriptUrl).href;
+    // An inline copy of this script has no URL; ask Jellyfin's client for the server address.
+    await waitForBannerClient();
+    return ApiClient.getUrl("EditorsChoice/" + file);
+}
+
 let splideLoadPromise;
 function ensureSplideLoaded() {
     if (window.Splide) return Promise.resolve();
     if (splideLoadPromise) return splideLoadPromise;
 
-    if (!document.querySelector('link[data-editorschoice-splide="1"]')) {
-        const link = document.createElement("link");
-        link.rel = "stylesheet";
-        link.href = "https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css";
-        link.dataset.editorschoiceSplide = "1";
-        link.addEventListener("error", () => link.remove(), { once: true });
-        document.head.appendChild(link);
-    }
-    splideLoadPromise = new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js";
-        script.dataset.editorschoiceSplide = "1";
-        let timer;
-        const finish = (error) => {
-            clearTimeout(timer);
-            script.onload = script.onerror = null;
-            if (error) {
-                script.remove();
-                reject(error);
-            } else resolve();
-        };
-        script.onload = () => finish(window.Splide ? null : new Error("Carousel did not initialize."));
-        script.onerror = () => finish(new Error("Carousel could not be downloaded."));
-        timer = setTimeout(() => finish(new Error("Carousel download timed out.")), 15000);
-        document.head.appendChild(script);
+    splideLoadPromise = Promise.all([splideUrl("splide.min.css"), splideUrl("splide.min.js")]).then(([styleUrl, scriptUrl]) => {
+        if (!document.querySelector('link[data-editorschoice-splide="1"]')) {
+            const link = document.createElement("link");
+            link.rel = "stylesheet";
+            link.href = styleUrl;
+            link.dataset.editorschoiceSplide = "1";
+            link.addEventListener("error", () => link.remove(), { once: true });
+            document.head.appendChild(link);
+        }
+        return new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = scriptUrl;
+            script.dataset.editorschoiceSplide = "1";
+            let timer;
+            const finish = (error) => {
+                clearTimeout(timer);
+                script.onload = script.onerror = null;
+                if (error) {
+                    script.remove();
+                    reject(error);
+                } else resolve();
+            };
+            script.onload = () => finish(window.Splide ? null : new Error("Carousel did not initialize."));
+            script.onerror = () => finish(new Error("Carousel could not be downloaded."));
+            timer = setTimeout(() => finish(new Error("Carousel download timed out.")), 15000);
+            document.head.appendChild(script);
+        });
     }).catch(error => {
         splideLoadPromise = null;
         throw error;

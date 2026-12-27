@@ -74,6 +74,10 @@ The screenshot at the top of [README.md](README.md) shows the fork's Hero design
   loading skeleton when available. Artwork on both sides of the current slide is preloaded.
 - All banner text is translated into the nine supported languages, following
   Jellyfin's display language; runtimes use the locale's unit format.
+- The settings page is translated into the same languages, following the
+  administrator's display language: labels, descriptions, options, the live
+  preview, alerts, and opening slide templates. Each language's strings are a
+  separate JSON file loaded only when needed; anything missing stays in English.
 - The carousel and its slides are labelled by position and title, and
   off-screen slides and clones are inert.
 - Left/Right move between a slide's buttons and then change slides, for keyboards
