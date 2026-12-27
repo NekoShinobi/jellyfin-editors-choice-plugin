@@ -63,6 +63,13 @@ bars, counter, autoplay progress, or none) and their position, and arrow style.
 Advanced accepts custom CSS, nested inside the banner so it only affects banner
 elements. All defaults reproduce the previous layout.
 
+Advanced can also export the settings to a JSON file and import one, to keep a
+backup or share a setup with another server. Export includes unsaved changes.
+Import fills in the form without saving, so you can review it first. Users,
+libraries, collections, and titles that don't exist on the server are left out,
+and the importer lists anything it skipped. It also accepts the object returned
+by `GET /Plugins/{id}/Configuration`.
+
 Slide, Fade, Fade + Zoom, Wipe, Parallax slide, Dip to black, Staggered, Iris,
 and Instant transitions are available. Parallax slide moves the artwork at half
 the speed of the slide. Dip to black fades out, holds briefly, and fades in.
