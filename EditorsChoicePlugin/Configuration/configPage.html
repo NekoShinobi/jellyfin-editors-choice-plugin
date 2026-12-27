@@ -203,7 +203,8 @@
                 align-items: end;
             }
 
-            .editorsChoiceSearchRow .inputContainer {
+            .editorsChoiceSearchRow .inputContainer,
+            .editorsChoiceSearchRow .selectContainer {
                 margin-bottom: 0;
             }
 
@@ -1356,6 +1357,19 @@
 
                     <!-- Layout -->
                     <section id="EditorsChoicePanel-layout" role="tabpanel" aria-labelledby="EditorsChoiceTab-layout" data-tab-panel="layout" hidden>
+                    <div class="editorsChoiceGroup">
+                    <h2>Presets</h2>
+                    <p class="fieldDescription">Start from a ready-made look. A preset replaces the banner's size, composition, backdrop, readability, title, metadata, description, button, transition, and navigation settings across Layout, Style, and Motion. Colors, fonts, custom CSS, autoplay, theme videos, the Play button, and the backdrop image type and focus point stay as they are.</p>
+                    <div class="editorsChoiceSearchRow">
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="LookPreset">Preset</label>
+                            <select is="emby-select" id="LookPreset" class="emby-select-withcolor emby-select" aria-describedby="LookPresetDescription"></select>
+                        </div>
+                        <button is="emby-button" type="button" id="LookPresetApply" class="raised emby-button"><span>Apply preset</span></button>
+                    </div>
+                    <div id="LookPresetDescription" class="fieldDescription"></div>
+                    <p id="LookPresetStatus" class="fieldDescription" role="status"></p>
+                    </div>
                     <div class="editorsChoiceGroup">
                     <h2>Size</h2>
                     <p class="fieldDescription">The home page always uses the Hero banner. Its loading placeholder reserves the configured height before content arrives.</p>

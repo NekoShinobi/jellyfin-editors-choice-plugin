@@ -32,6 +32,12 @@ The screenshot at the top of [README.md](README.md) shows the fork's Hero design
   artwork zoom intensity, theme video delay, pause on hover, slide indicator
   style and position, arrow style, and custom CSS. Defaults match the previous
   layout, and every value is validated on the server before reaching browsers.
+- Added appearance presets (Default, Cinematic, Minimal, Spotlight, Compact) to
+  the Layout tab. A preset fills the Layout, Style, and Motion settings as
+  unsaved changes, starting from the default look so no values from an earlier
+  preset remain. Content, opening slide, colors, fonts, custom CSS, autoplay,
+  theme videos, the Play button, and the backdrop image type and focus point
+  are left unchanged.
 - Added an animation curve for slide transitions, the text reveal, and the
   artwork zoom: ten templates or a custom cubic Bézier curve, with a draggable
   and keyboard-accessible editor and a playback demo.
