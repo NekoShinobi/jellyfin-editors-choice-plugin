@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
+const settingsScript = require('./settings-script.cjs');
 const client = fs.readFileSync(path.join(root, 'EditorsChoicePlugin/Api/client.js'), 'utf8');
 const splideRoot = path.dirname(require.resolve('@splidejs/splide/package.json'));
 const errors = [];
@@ -114,10 +115,12 @@ async function expectHeight(page, expected) {
                 }
                 assert.equal(await page.locator('.editorsChoiceTransitionOutgoing').count(), 0);
                 await page.evaluate(() => {
+                    testSlider.on('destroy', () => { window.sliderDestroyed = true; });
                     testSlider.go('>');
                     document.querySelector('.editorsChoiceContainer').remove();
                 });
-                await page.waitForFunction(() => bannerSliders.size === 0);
+                // The banner destroys the slider once its container leaves the page.
+                await page.waitForFunction(() => window.sliderDestroyed === true);
                 await page.close();
                 console.log('PASS transition and teardown:', hero ? 'hero' : 'legacy normal → hero', effect);
             }
@@ -522,7 +525,7 @@ async function expectHeight(page, expected) {
             window.alerts = [];
             window.Dashboard = { showLoadingMsg() {}, hideLoadingMsg() {}, alert: text => alerts.push(text), processPluginConfigurationUpdateResult() {} };
         });
-        await settings.addScriptTag({ content: fs.readFileSync(path.join(root, 'EditorsChoicePlugin/Configuration/configPage.js'), 'utf8').replace('export default function (view)', 'window.initializeConfig = function (view)') });
+        await settings.addScriptTag({ content: settingsScript(root) });
         await settings.evaluate(() => {
             const view = document.querySelector('.editorsChoiceConfigurationPage');
             initializeConfig(view);

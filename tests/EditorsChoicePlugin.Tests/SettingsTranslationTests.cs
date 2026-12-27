@@ -13,7 +13,7 @@ namespace EditorsChoicePlugin.Tests;
 
 /// <summary>
 /// The settings page is written in English and translated by looking up its English
-/// text (see t() and localizeTree() in configPage.js). These tests keep every language
+/// text (see t() and localizeTree() in web/settings). These tests keep every language
 /// table in step with the page: a changed English string must be retranslated.
 /// </summary>
 [Collection("Plugin instance")]
@@ -66,9 +66,8 @@ public partial class SettingsTranslationTests
     [Fact]
     public void PageAndPluginOfferTheSameLanguages()
     {
-        var script = File.ReadAllText(SourcePath("Configuration", "configPage.js"));
-        var declared = TranslatedLanguages().Match(script);
-        Assert.True(declared.Success, "translatedLanguages was not found in configPage.js.");
+        var declared = TranslatedLanguages().Match(SettingsScript());
+        Assert.True(declared.Success, "translatedLanguages was not found in web/settings.");
         var pageLanguages = QuotedString().Matches(declared.Groups[1].Value).Select(match => match.Groups[1].Value);
 
         Assert.Equal(Plugin.SettingsLanguages.Order(), pageLanguages.Order());
@@ -102,7 +101,7 @@ public partial class SettingsTranslationTests
     }
 
     /// <summary>
-    /// Mirrors what configPage.js translates: the page's text and readable attributes
+    /// Mirrors what the settings script translates: the page's text and readable attributes
     /// (whitespace collapsed, as localizeTree matches them) and every literal passed
     /// to t() or translatable() (matched exactly).
     /// </summary>
@@ -130,8 +129,7 @@ public partial class SettingsTranslationTests
             }
         }
 
-        var script = File.ReadAllText(SourcePath("Configuration", "configPage.js"));
-        foreach (System.Text.RegularExpressions.Match match in TranslatedLiteral().Matches(script))
+        foreach (System.Text.RegularExpressions.Match match in TranslatedLiteral().Matches(SettingsScript()))
         {
             var literal = JsonSerializer.Deserialize<string>($"\"{match.Groups[1].Value}\"")!;
             if (!Untranslated.Contains(literal)) strings.Add(literal);
@@ -146,13 +144,26 @@ public partial class SettingsTranslationTests
         return JsonSerializer.Deserialize<Dictionary<string, string>>(stream)!;
     }
 
-    private static string SourcePath(params string[] parts)
+    /// <summary>
+    /// The settings page script's sources (web/settings), read instead of the bundled
+    /// configPage.js so the checks see the code as written.
+    /// </summary>
+    private static string SettingsScript()
+    {
+        var files = Directory.GetFiles(RepositoryPath("web", "settings"), "*.js", SearchOption.AllDirectories);
+        Assert.NotEmpty(files);
+        return string.Join("\n", files.Order(StringComparer.Ordinal).Select(File.ReadAllText));
+    }
+
+    private static string SourcePath(params string[] parts) => RepositoryPath(["EditorsChoicePlugin", .. parts]);
+
+    private static string RepositoryPath(params string[] parts)
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
             if (File.Exists(Path.Combine(directory.FullName, "EditorsChoicePlugin.sln")))
             {
-                return Path.Combine([directory.FullName, "EditorsChoicePlugin", .. parts]);
+                return Path.Combine([directory.FullName, .. parts]);
             }
         }
 

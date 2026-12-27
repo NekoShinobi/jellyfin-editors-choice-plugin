@@ -1,0 +1,48 @@
+<div class="verticalSection section-1 editorsChoiceContainer">
+  <div class="splide cardScalable">
+    <div class="editorsChoiceScrollButtonsContainer">
+      <div class="emby-scrollbuttons splide__arrows">
+        <button type="button" is="paper-icon-button-light" data-ripple="false" data-direction="left" title="Previous"
+          class="emby-scrollbuttons-button paper-icon-button-light splide__arrow splide__arrow--prev">
+          <span class="material-icons chevron_left" aria-hidden="true"></span>
+        </button>
+
+        <button class="editorsChoicePlayPause splide__toggle emby-scrollbuttons-button paper-icon-button-light" type="button">
+          <span class="splide__toggle__play material-icons play_arrow" aria-hidden="true"></span>
+          <span class="splide__toggle__pause material-icons pause" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" is="paper-icon-button-light" data-ripple="false" data-direction="right" title="Next"
+          class="emby-scrollbuttons-button paper-icon-button-light splide__arrow splide__arrow--next">
+          <span class="material-icons chevron_right" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="splide__track">
+      <div is="emby-itemscontainer" class="editorsChoiceItemsContainer splide__list animatedScrollX"></div>
+    </div>
+    <div class="editorsChoiceMobilePagination" aria-label="Carousel pages">
+      <button type="button" class="editorsChoiceMobilePageButton editorsChoiceMobilePagePrev" aria-label="Previous item">
+        <span class="material-icons chevron_left" aria-hidden="true"></span>
+      </button>
+      <span class="editorsChoiceMobilePageStatus" aria-live="polite" aria-atomic="true">
+        <span class="editorsChoiceMobilePageCurrent">1</span><span aria-hidden="true"> / </span><span class="editorsChoiceMobilePageTotal">1</span>
+      </span>
+      <button type="button" class="editorsChoiceMobilePageButton editorsChoiceMobilePageNext" aria-label="Next item">
+        <span class="material-icons chevron_right" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="splide__progress editorsChoiceProgress" aria-hidden="true"><div class="splide__progress__bar"></div></div>
+    <div class="editorsChoiceSkeleton" aria-hidden="true">
+      <div class="editorsChoiceSkeletonPoster"></div>
+      <div class="editorsChoiceSkeletonCopy">
+        <span class="editorsChoiceSkeletonLogo"></span>
+        <span class="editorsChoiceSkeletonMeta"></span>
+        <span class="editorsChoiceSkeletonLine"></span>
+        <span class="editorsChoiceSkeletonLine editorsChoiceSkeletonLineShort"></span>
+        <span class="editorsChoiceSkeletonButton"></span>
+      </div>
+    </div>
+  </div>
+</div>
