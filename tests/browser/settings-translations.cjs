@@ -57,6 +57,16 @@ async function openSettings(browser, lang, { strings = 'ok' } = {}) {
     return { page, table };
 }
 
+async function importFile(page, name, contents) {
+    await page.click('#EditorsChoiceTab-advanced');
+    const chooser = page.waitForEvent('filechooser');
+    await page.click('#EditorsChoiceImport');
+    await (await chooser).setFiles({ name, mimeType: 'application/json', buffer: Buffer.from(contents) });
+    await page.waitForFunction(name => document.querySelector('#EditorsChoiceImportResult p')?.textContent.includes(name), name);
+    return page.locator('#EditorsChoiceImportResult').evaluate(el => ({
+        message: el.querySelector('p').textContent, notes: Array.from(el.querySelectorAll('li'), li => li.textContent) }));
+}
+
 // Text nodes and readable attributes of the whole page, whitespace collapsed.
 function pageText(page) {
     return page.evaluate(() => {
@@ -130,6 +140,16 @@ async function exercise(page) {
             const english = new Set([...englishStrings].filter(key => !translations.has(key)));
             const leftover = (await pageText(page)).filter(text => english.has(text) && !untranslated.has(text));
             assert.deepEqual(leftover, [], `${lang}: English text left on the page`);
+            // Import results are written by code, with names and counts filled in.
+            const fill = (key, ...args) => { let index = 0; return table[key].replace(/%s/g, () => String(args[index++])); };
+            let result = await importFile(page, 'broken.json', '{');
+            assert.equal(result.message, `${fill('%s couldn\'t be imported.', 'broken.json')} ${table["The file isn't valid JSON."]}`);
+            result = await importFile(page, 'other.json', JSON.stringify({ settings: { Mode: 'RANDOM', FilteredLibraries: ['gone-1', 'gone-2'], Unknown: 1 } }));
+            assert.equal(result.message, fill('Imported %s. Review the changes, then select Save to apply them.', 'other.json'));
+            assert.deepEqual(result.notes, [
+                fill('%s libraries not found on this server were left out.', 2),
+                fill('Skipped %s unrecognised setting: %s.', 1, 'Unknown'),
+            ]);
             // A second visit uses the cached table without hiding or refetching.
             await page.evaluate(() => {
                 const view = document.querySelector('.editorsChoiceConfigurationPage');

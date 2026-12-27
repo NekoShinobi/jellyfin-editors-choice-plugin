@@ -266,14 +266,14 @@ function parseSettingsFile(text) {
     try {
         data = JSON.parse(text);
     } catch {
-        throw new Error("The file isn't valid JSON.");
+        throw new Error(t("The file isn't valid JSON."));
     }
-    if (!isPlainObject(data)) throw new Error("The file doesn't contain Editor's Choice settings.");
+    if (!isPlainObject(data)) throw new Error(t("The file doesn't contain Editor's Choice settings."));
     if (data.pluginId && String(data.pluginId).toLowerCase() !== pluginId) {
-        throw new Error("The file holds settings for a different plugin.");
+        throw new Error(t("The file holds settings for a different plugin."));
     }
     const settings = Object.hasOwn(data, "settings") ? data.settings : data;
-    if (!isPlainObject(settings)) throw new Error("The file doesn't contain Editor's Choice settings.");
+    if (!isPlainObject(settings)) throw new Error(t("The file doesn't contain Editor's Choice settings."));
     return { settings, newerFormat: Number(data.formatVersion) > settingsFileFormat };
 }
 
@@ -302,10 +302,6 @@ function filterImportedSettings(settings, template) {
 
 function normalizeItemId(id) {
     return String(id || "").replaceAll("-", "").toLowerCase();
-}
-
-function plural(count, singular, pluralForm = `${singular}s`) {
-    return `${count} ${count === 1 ? singular : pluralForm}`;
 }
 
 export default function (view) {
@@ -1711,14 +1707,15 @@ export default function (view) {
     }
 
     // Libraries and collections are matched by ID, so only ones on this server are kept.
-    function keepKnownIds(ids, known, label, notes) {
+    // The note is [one, other]: the sentence for a single dropped ID and for several.
+    function keepKnownIds(ids, known, note, notes) {
         const kept = [];
         for (const id of ids) {
             const match = known.get(normalizeItemId(id));
             if (match && !kept.includes(match)) kept.push(match);
         }
         const dropped = ids.length - kept.length;
-        if (dropped) notes.push(`${plural(dropped, label)} not found on this server ${dropped === 1 ? "was" : "were"} left out.`);
+        if (dropped) notes.push(t(note[dropped === 1 ? 0 : 1], dropped));
         return kept;
     }
 
@@ -1739,27 +1736,40 @@ export default function (view) {
         if (Object.hasOwn(accepted, "EditorUserId") && config.EditorUserId && config.EditorUserId !== "none") {
             const users = Array.from(field("EditorUserId").options).map((option) => option.value);
             const match = users.find((id) => normalizeItemId(id) === normalizeItemId(config.EditorUserId));
-            if (!match) notes.push("The favourites user isn't on this server, so no user is selected.");
+            if (!match) notes.push(t("The favourites user isn't on this server, so no user is selected."));
             config.EditorUserId = match || null;
         }
         if (Object.hasOwn(accepted, "FilteredLibraries")) {
-            config.FilteredLibraries = keepKnownIds(config.FilteredLibraries, listedIds("LibraryList"), "library", notes);
+            config.FilteredLibraries = keepKnownIds(config.FilteredLibraries, listedIds("LibraryList"), [
+                translatable("%s library not found on this server was left out."),
+                translatable("%s libraries not found on this server were left out."),
+            ], notes);
         }
         if (Object.hasOwn(accepted, "SelectedCollections")) {
-            config.SelectedCollections = keepKnownIds(config.SelectedCollections, listedIds("CollectionsList"), "collection", notes);
+            config.SelectedCollections = keepKnownIds(config.SelectedCollections, listedIds("CollectionsList"), [
+                translatable("%s collection not found on this server was left out."),
+                translatable("%s collections not found on this server were left out."),
+            ], notes);
         }
+        // Each note comes without and with the title's saved name.
         const media = [
-            ["OpeningSlideMediaId", "OpeningSlideMediaName", "The opening slide's featured title"],
-            ["OpeningSlideBackgroundItemId", "OpeningSlideBackgroundItemName", "The opening slide's background title"],
+            ["OpeningSlideMediaId", "OpeningSlideMediaName", [
+                translatable("The opening slide's featured title isn't on this server. Choose another title before saving."),
+                translatable("The opening slide's featured title, %s, isn't on this server. Choose another title before saving."),
+            ]],
+            ["OpeningSlideBackgroundItemId", "OpeningSlideBackgroundItemName", [
+                translatable("The opening slide's background title isn't on this server. Choose another title before saving."),
+                translatable("The opening slide's background title, %s, isn't on this server. Choose another title before saving."),
+            ]],
         ].filter(([idKey]) => Object.hasOwn(accepted, idKey) && config[idKey]);
         const items = await findItems(media.map(([idKey]) => config[idKey]));
-        for (const [idKey, nameKey, label] of media) {
+        for (const [idKey, nameKey, [missing, missingNamed]] of media) {
             const item = items.get(normalizeItemId(config[idKey]));
             if (item) {
                 config[idKey] = item.Id;
                 config[nameKey] = item.ProductionYear ? `${item.Name} (${item.ProductionYear})` : item.Name;
             } else {
-                notes.push(`${label}${config[nameKey] ? `, ${config[nameKey]},` : ""} isn't on this server. Choose another title before saving.`);
+                notes.push(config[nameKey] ? t(missingNamed, config[nameKey]) : t(missing));
                 config[idKey] = null;
                 config[nameKey] = null;
             }
@@ -1778,7 +1788,7 @@ export default function (view) {
                 ? "-2" : `${config.MaximumParentRating},${config.MaximumParentRatingSubscore ?? 0}`;
             const select = field("MaximumParentRating");
             const known = Array.from(select.options).some((option) => option.value === rating);
-            if (!known) notes.push("The maximum parental rating isn't available on this server, so the user profile limit is used.");
+            if (!known) notes.push(t("The maximum parental rating isn't available on this server, so the user profile limit is used."));
             select.value = known ? rating : "-2";
         }
     }
@@ -1794,15 +1804,15 @@ export default function (view) {
         if (!file || !state.loaded) return;
         Dashboard.showLoadingMsg();
         try {
-            if (file.size > 1024 * 1024) throw new Error("The file is too large to be an Editor's Choice settings file.");
+            if (file.size > 1024 * 1024) throw new Error(t("The file is too large to be an Editor's Choice settings file."));
             const { settings, newerFormat } = parseSettingsFile(await file.text());
             await Promise.all([loadUsers(), loadLibraries(), loadCollections(), loadRatings()]);
             const config = currentFormConfig();
             const { accepted, ignored } = filterImportedSettings(settings, config);
-            if (!Object.keys(accepted).length) throw new Error("The file doesn't contain any settings this version can use.");
+            if (!Object.keys(accepted).length) throw new Error(t("The file doesn't contain any settings this version can use."));
             Object.assign(config, accepted);
             const notes = [];
-            if (newerFormat) notes.push("The file was made by a newer version of the plugin; settings this version doesn't know were skipped.");
+            if (newerFormat) notes.push(t("The file was made by a newer version of the plugin; settings this version doesn't know were skipped."));
             await resolveImportedIds(config, accepted, notes);
             applyConfig(config);
             applyServerSelections(config, accepted, notes);
@@ -1811,14 +1821,20 @@ export default function (view) {
             const normalized = applyFormToConfig(structuredClone(config));
             applyConfig(normalized);
             resetUnknownChoices();
-            if (ignored.length) notes.push(`Skipped ${plural(ignored.length, "unrecognised setting")}: ${ignored.join(", ")}.`);
+            if (ignored.length) {
+                // The count, then the setting names.
+                const skipped = ignored.length === 1
+                    ? translatable("Skipped %s unrecognised setting: %s.")
+                    : translatable("Skipped %s unrecognised settings: %s.");
+                notes.push(t(skipped, ignored.length, ignored.join(", ")));
+            }
             refreshDirtyState();
             updatePreview();
             showImportResult(notes.length ? "warning" : "success",
-                `Imported ${file.name}. Review the changes, then select Save to apply them.`, notes);
+                t("Imported %s. Review the changes, then select Save to apply them.", file.name), notes);
         } catch (error) {
             console.error("Editor's Choice: settings import failed.", error);
-            showImportResult("error", `${file.name} couldn't be imported. ${error.message || ""}`.trim());
+            showImportResult("error", `${t("%s couldn't be imported.", file.name)} ${error.message || ""}`.trim());
         } finally {
             field("EditorsChoiceImportFile").value = "";
             Dashboard.hideLoadingMsg();
