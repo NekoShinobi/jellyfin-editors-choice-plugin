@@ -67,6 +67,7 @@ export function createDirtyState(page) {
         status.textContent = names.length ? t("Unsaved changes in %s", names.join(t(", "))) : t("All changes saved");
         status.classList.toggle("editorsChoiceSaveStatus--dirty", names.length > 0);
         field("EditorsChoiceDiscard").disabled = names.length === 0;
+        page.updateSavePill();
     }
 
     function discardChanges() {

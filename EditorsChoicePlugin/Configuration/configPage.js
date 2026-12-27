@@ -759,6 +759,7 @@ function createDirtyState(page) {
     status.textContent = names.length ? t("Unsaved changes in %s", names.join(t(", "))) : t("All changes saved");
     status.classList.toggle("editorsChoiceSaveStatus--dirty", names.length > 0);
     field("EditorsChoiceDiscard").disabled = names.length === 0;
+    page.updateSavePill();
   }
   function discardChanges() {
     page.restoreMediaOption("OpeningSlideMediaId", state.config?.OpeningSlideMediaId, state.config?.OpeningSlideMediaName);
@@ -2018,6 +2019,41 @@ function createTabs(page) {
     window.cancelAnimationFrame(layoutFrame);
     layoutFrame = window.requestAnimationFrame(updateStickyLayout);
   }) : null;
+  const saveButton = (
+    /** @type {HTMLButtonElement} */
+    form.querySelector('.editorsChoiceSaveBar [type="submit"]')
+  );
+  const discardButton = field("EditorsChoiceDiscard");
+  const savePill = (
+    /** @type {HTMLElement} */
+    form.querySelector(".editorsChoiceSavePill")
+  );
+  let viewShown = false;
+  let saveObserver = null;
+  let footerHeight;
+  let saveInView = true;
+  function updateSavePill() {
+    savePill.hidden = saveInView || discardButton.disabled;
+  }
+  function observeSaveButton() {
+    const footer = (
+      /** @type {HTMLElement | null} */
+      document.querySelector(".appfooter")
+    );
+    if (footer) layoutObserver?.observe(footer);
+    const height = footer?.offsetHeight || 0;
+    if (height === footerHeight) return;
+    footerHeight = height;
+    view.style.setProperty("--ec-footer-height", `${height}px`);
+    if (typeof IntersectionObserver !== "function") return;
+    saveObserver?.disconnect();
+    saveObserver = new IntersectionObserver((entries, observer) => {
+      if (observer !== saveObserver) return;
+      saveInView = entries[entries.length - 1].intersectionRatio >= 0.5;
+      updateSavePill();
+    }, { threshold: 0.5, rootMargin: `0px 0px -${height}px` });
+    saveObserver.observe(saveButton);
+  }
   function updateStickyLayout() {
     let top = 0;
     const headers = coveringHeaders();
@@ -2038,8 +2074,10 @@ function createTabs(page) {
     view.style.setProperty("--ec-header-offset", `${Math.max(0, Math.ceil(top - restingTop))}px`);
     view.style.setProperty("--ec-tabs-height", `${settingsHeader.offsetHeight}px`);
     view.style.setProperty("--ec-settings-bg", findBackground(form));
+    if (viewShown) observeSaveButton();
   }
   function startLayoutTracking() {
+    viewShown = true;
     updateStickyLayout();
     window.addEventListener("resize", updateStickyLayout);
     window.requestAnimationFrame(updateStickyLayout);
@@ -2047,12 +2085,18 @@ function createTabs(page) {
     layoutObserver?.observe(view);
   }
   function stopLayoutTracking() {
+    viewShown = false;
     window.removeEventListener("resize", updateStickyLayout);
     layoutTimers.forEach((timer) => window.clearTimeout(timer));
     layoutObserver?.disconnect();
+    saveObserver?.disconnect();
+    saveObserver = null;
+    footerHeight = void 0;
+    saveInView = true;
+    updateSavePill();
     observedHeaders = /* @__PURE__ */ new Set();
   }
-  return { readStoredTab, selectTab, handleTabKeydown, updateStickyLayout, startLayoutTracking, stopLayoutTracking };
+  return { readStoredTab, selectTab, handleTabKeydown, updateStickyLayout, updateSavePill, startLayoutTracking, stopLayoutTracking };
 }
 
 // web/settings/visibility.js
@@ -2185,6 +2229,7 @@ function index_default(view) {
   field("HeroCustomCss").addEventListener("input", validateCustomCss);
   field("HeroMetadataFieldList").addEventListener("click", moveMetadataField);
   field("EditorsChoiceDiscard").addEventListener("click", discardChanges);
+  field("EditorsChoicePillDiscard").addEventListener("click", discardChanges);
   field("LookPreset").addEventListener("change", () => {
     describeLookPreset();
     field("LookPresetStatus").textContent = "";

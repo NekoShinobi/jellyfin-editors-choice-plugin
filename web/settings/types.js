@@ -189,6 +189,7 @@
  * @property {(name: string | null | undefined, focus?: boolean) => void} selectTab
  * @property {(event: KeyboardEvent) => void} handleTabKeydown
  * @property {() => void} updateStickyLayout
+ * @property {() => void} updateSavePill
  * @property {() => void} startLayoutTracking
  * @property {() => void} stopLayoutTracking
  *

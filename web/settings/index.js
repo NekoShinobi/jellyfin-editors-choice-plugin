@@ -73,6 +73,7 @@ export default function (view) {
     field("HeroCustomCss").addEventListener("input", validateCustomCss);
     field("HeroMetadataFieldList").addEventListener("click", moveMetadataField);
     field("EditorsChoiceDiscard").addEventListener("click", discardChanges);
+    field("EditorsChoicePillDiscard").addEventListener("click", discardChanges);
     field("LookPreset").addEventListener("change", () => {
         describeLookPreset();
         field("LookPresetStatus").textContent = "";

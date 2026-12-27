@@ -117,6 +117,40 @@ export function createTabs(page) {
         })
         : null;
 
+    const saveButton = /** @type {HTMLButtonElement} */ (form.querySelector('.editorsChoiceSaveBar [type="submit"]'));
+    const discardButton = field("EditorsChoiceDiscard");
+    const savePill = /** @type {HTMLElement} */ (form.querySelector(".editorsChoiceSavePill"));
+    let viewShown = false;
+    /** @type {IntersectionObserver | null} */
+    let saveObserver = null;
+    /** @type {number | undefined} */
+    let footerHeight;
+    let saveInView = true;
+
+    function updateSavePill() {
+        savePill.hidden = saveInView || discardButton.disabled;
+    }
+
+    // Some dashboard layouts clip the sticky bar. Measure the original button
+    // against the viewport above Jellyfin's fixed playback controls.
+    function observeSaveButton() {
+        const footer = /** @type {HTMLElement | null} */ (document.querySelector(".appfooter"));
+        if (footer) layoutObserver?.observe(footer);
+        const height = footer?.offsetHeight || 0;
+        if (height === footerHeight) return;
+        footerHeight = height;
+        view.style.setProperty("--ec-footer-height", `${height}px`);
+        if (typeof IntersectionObserver !== "function") return;
+
+        saveObserver?.disconnect();
+        saveObserver = new IntersectionObserver((entries, observer) => {
+            if (observer !== saveObserver) return;
+            saveInView = entries[entries.length - 1].intersectionRatio >= 0.5;
+            updateSavePill();
+        }, { threshold: 0.5, rootMargin: `0px 0px -${height}px` });
+        saveObserver.observe(saveButton);
+    }
+
     function updateStickyLayout() {
         let top = 0;
         const headers = coveringHeaders();
@@ -141,10 +175,12 @@ export function createTabs(page) {
         view.style.setProperty("--ec-header-offset", `${Math.max(0, Math.ceil(top - restingTop))}px`);
         view.style.setProperty("--ec-tabs-height", `${settingsHeader.offsetHeight}px`);
         view.style.setProperty("--ec-settings-bg", findBackground(form));
+        if (viewShown) observeSaveButton();
     }
 
     // Runs each time the page is shown.
     function startLayoutTracking() {
+        viewShown = true;
         updateStickyLayout();
         window.addEventListener("resize", updateStickyLayout);
         // Jellyfin can still be laying out its header and this page when it is shown.
@@ -155,11 +191,17 @@ export function createTabs(page) {
 
     // Runs when the page is hidden.
     function stopLayoutTracking() {
+        viewShown = false;
         window.removeEventListener("resize", updateStickyLayout);
         layoutTimers.forEach((timer) => window.clearTimeout(timer));
         layoutObserver?.disconnect();
+        saveObserver?.disconnect();
+        saveObserver = null;
+        footerHeight = undefined;
+        saveInView = true;
+        updateSavePill();
         observedHeaders = new Set();
     }
 
-    return { readStoredTab, selectTab, handleTabKeydown, updateStickyLayout, startLayoutTracking, stopLayoutTracking };
+    return { readStoredTab, selectTab, handleTabKeydown, updateStickyLayout, updateSavePill, startLayoutTracking, stopLayoutTracking };
 }
