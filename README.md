@@ -129,7 +129,7 @@ automatic slide advancement.
 
 Install the .NET 10 SDK, then run `dotnet build EditorsChoicePlugin.sln --configuration Release` to build for Jellyfin 12. A ready-to-zip package is written to `EditorsChoicePlugin/bin/Release/net10.0/Editor's Choice_<version>/`. It contains the plugin metadata and every required DLL, including the Markdown renderer and sanitizer.
 
-Run the regression tests with `dotnet test tests/EditorsChoicePlugin.Tests/EditorsChoicePlugin.Tests.csproj --configuration Release`. They cover array-backed library results, legacy configuration defaults, and presentation setting validation. See [browser checks](tests/browser/README.md) for the interactive settings and carousel tests.
+Run the regression tests with `dotnet test tests/EditorsChoicePlugin.Tests/EditorsChoicePlugin.Tests.csproj --configuration Release`. They cover array-backed library results, legacy configuration defaults, presentation setting validation, and the bundled carousel files. See [browser checks](tests/browser/README.md) for the interactive settings and carousel tests.
 
 To build for Jellyfin 10.11 instead, run `dotnet build EditorsChoicePlugin.sln --configuration Release -p:JellyfinVersion=10.11.0`. That package is written under `net9.0`. Add the same `-p:JellyfinVersion=10.11.0` option to the test command to test that target (requires the .NET 9 runtime).
 
@@ -151,6 +151,8 @@ number.
 Banner text follows the viewer's Jellyfin display language, with translations for English, French, Spanish, German, Italian, Portuguese, Chinese, Japanese, and Russian. While each backdrop downloads, the banner shows a blurred preview built from Jellyfin's image blurhash, and it preloads the artwork on both sides of the current slide. Screen readers announce the banner as a carousel and each slide by position and title, for example "2 of 5: Title".
 
 With a keyboard or TV remote, Left and Right move between a slide's buttons and, at either end, change slides. Arrow keys pressed elsewhere on the page no longer move the banner. In Jellyfin's TV layout, the arrow and indicator buttons are hidden from focus so the remote stays on the slide's actions.
+
+The carousel uses [Splide](https://splidejs.com/) 4.1.4 (MIT licence, `EditorsChoicePlugin/Vendor/Splide/LICENSE`). It ships inside the plugin and is served from `/EditorsChoice/splide.min.js` and `/EditorsChoice/splide.min.css`, so the banner works without internet access and the browser never contacts a CDN.
 
 Note that the plugin only works for the web UI (and therefore also the mobile app), but does not and can not work for the Android TV app or other apps due to limitations of those platforms.
 
