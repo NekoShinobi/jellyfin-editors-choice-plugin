@@ -15,8 +15,19 @@ async function home(browser, data = {}, options = {}) {
     });
     page.on('pageerror', error => errors.push(error.message));
     let libraryAttempts = 0;
+    page.libraryRequests = [];
     await page.route('**/*', route => {
-        if (route.request().url().endsWith('/splide.min.js')) {
+        const url = route.request().url();
+        // Splide ships with the plugin; the banner must never reach a CDN.
+        if (new URL(url).hostname === 'cdn.jsdelivr.net') {
+            errors.push('Requested ' + url);
+            return route.abort();
+        }
+        if (/\/splide\.min\.(js|css)$/.test(url)) page.libraryRequests.push(url);
+        if (options.scriptUrl && url === options.scriptUrl) {
+            return route.fulfill({ contentType: 'application/javascript', body: "const editorsChoiceBootstrap = " + JSON.stringify({ bannerHeight: 360, ...data }) + ";\n" + client });
+        }
+        if (url.endsWith('/splide.min.js')) {
             if (options.failLibrary && libraryAttempts++ === 0) return route.abort();
             return route.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(splideRoot, 'dist/js/splide.min.js'), 'utf8') });
         }
@@ -49,7 +60,8 @@ async function home(browser, data = {}, options = {}) {
         const Original = window.Splide;
         if (Original) window.Splide = function (...args) { window.testSlider = new Original(...args); return window.testSlider; };
     }, { data, options });
-    await page.addScriptTag({ content: "const editorsChoiceBootstrap = " + JSON.stringify({ bannerHeight: 360, ...data }) + ";\n" + client });
+    if (options.scriptUrl) await page.addScriptTag({ url: options.scriptUrl });
+    else await page.addScriptTag({ content: "const editorsChoiceBootstrap = " + JSON.stringify({ bannerHeight: 360, ...data }) + ";\n" + client });
     if (options.defer || options.fail || options.failLibrary || data.favourites?.length === 0) return page;
     await page.waitForSelector('.editorsChoiceAdded .splide.is-initialized');
     await page.waitForFunction(() => !document.querySelector('.editorsChoiceIsLoading'));
@@ -321,12 +333,21 @@ async function expectHeight(page, expected) {
         await failed.waitForSelector('.splide.is-initialized');
         await failed.waitForFunction(() => !document.querySelector('.editorsChoiceIsLoading'));
         await failed.close();
-        const dependency = await home(browser, { enableThemeVideos: false }, { failLibrary: true });
-        await dependency.waitForSelector('.editorsChoiceMessageText');
-        await dependency.getByRole('button', { name: 'Retry' }).click();
-        await dependency.waitForSelector('.splide.is-initialized');
-        await dependency.waitForFunction(() => !document.querySelector('.editorsChoiceIsLoading'));
-        await dependency.close();
+        // The plugin serves Splide next to its script, under any base path. An inline copy
+        // of the script falls back to Jellyfin's server address.
+        for (const [scriptUrl, libraryBase] of [
+            ['http://banner.test/jellyfin/EditorsChoice/script', 'http://banner.test/jellyfin/EditorsChoice/'],
+            [undefined, 'http://banner.test/EditorsChoice/'],
+        ]) {
+            const dependency = await home(browser, { enableThemeVideos: false }, { failLibrary: true, scriptUrl });
+            await dependency.waitForSelector('.editorsChoiceMessageText');
+            await dependency.getByRole('button', { name: 'Retry' }).click();
+            await dependency.waitForSelector('.splide.is-initialized');
+            await dependency.waitForFunction(() => !document.querySelector('.editorsChoiceIsLoading'));
+            assert.deepEqual([...new Set(dependency.libraryRequests)].sort(),
+                [libraryBase + 'splide.min.css', libraryBase + 'splide.min.js']);
+            await dependency.close();
+        }
         console.log('PASS early skeleton, stable hydration, fonts, empty state, API and dependency retry');
 
         const appearanceItem = {

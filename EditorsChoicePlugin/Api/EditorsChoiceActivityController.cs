@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Microsoft.Net.Http.Headers;
 
 namespace EditorsChoicePlugin.Api;
 
@@ -82,6 +83,33 @@ public class EditorsChoiceActivityController : ControllerBase
         }
 
         return NotFound();
+    }
+
+    private const string SplideResourcePrefix = "EditorsChoicePlugin.Vendor.Splide.";
+
+    // Splide only changes with the plugin, so browsers revalidate against the plugin version.
+    private static readonly EntityTagHeaderValue VendorEntityTag =
+        new("\"" + typeof(Plugin).Assembly.GetName().Version + "\"");
+
+    [HttpGet("splide.min.js")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [Produces("application/javascript")]
+    public ActionResult GetSplideScript() => VendorFile("splide.min.js", "application/javascript");
+
+    [HttpGet("splide.min.css")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [Produces("text/css")]
+    public ActionResult GetSplideStylesheet() => VendorFile("splide.min.css", "text/css");
+
+    private ActionResult VendorFile(string name, string contentType)
+    {
+        var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(SplideResourcePrefix + name);
+        if (stream is null) return NotFound();
+
+        Response.Headers.CacheControl = "no-cache";
+        return File(stream, contentType, lastModified: null, entityTag: VendorEntityTag);
     }
 
     [HttpGet("favourites")]
