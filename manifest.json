@@ -9,6 +9,22 @@
     "imageUrl": "https://raw.githubusercontent.com/NekoShinobi/jellyfin-editors-choice-plugin/main/logo.png",
     "versions": [
       {
+        "changelog": "Merge pull request #4 from NekoShinobi/agent/dotnet-claude-agent/2286ccffdf29\n\nAdd appearance presets to the settings page",
+        "targetAbi": "12.0.0.0",
+        "version": "2.0.0.48",
+        "sourceUrl": "https://github.com/NekoShinobi/jellyfin-editors-choice-plugin/releases/download/2.0.0.48/EditorsChoicePlugin_2.0.0.48.zip",
+        "checksum": "9D5D48BDD648E3269A4204D6FB91F896",
+        "timestamp": "2026-12-27T03:08:50Z"
+      },
+      {
+        "changelog": "Merge pull request #4 from NekoShinobi/agent/dotnet-claude-agent/2286ccffdf29\n\nAdd appearance presets to the settings page",
+        "targetAbi": "10.11.0.0",
+        "version": "1.5.2.48",
+        "sourceUrl": "https://github.com/NekoShinobi/jellyfin-editors-choice-plugin/releases/download/2.0.0.48/EditorsChoicePlugin_1.5.2.48.zip",
+        "checksum": "BFA0EF8CCEE99850CEE92F95397099F9",
+        "timestamp": "2026-12-27T03:08:50Z"
+      },
+      {
         "changelog": "Merge pull request #6 from NekoShinobi/agent/dotnet-claude-agent/77f3ac26bb63\n\nTranslate the settings page into the banner's nine languages",
         "targetAbi": "12.0.0.0",
         "version": "2.0.0.46",
