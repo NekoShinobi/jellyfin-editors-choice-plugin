@@ -238,6 +238,12 @@
                 display: none !important;
             }
 
+            /* Keep Jellyfin's clipping without making the wrapper the scroll container
+               for the sticky header, preview and save bar. */
+            .editorsChoiceConfigurationPage.type-interior > div[data-role="content"] {
+                overflow: clip;
+            }
+
             /* Jellyfin's dashboard limits forms to 54em; use the page width instead. */
             .editorsChoiceConfigurationPage form.editorsChoiceConfigurationForm {
                 max-width: none;

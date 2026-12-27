@@ -481,7 +481,16 @@ async function expectHeight(page, expected) {
         await settings.route('http://settings.test/**', route => route.fulfill({ contentType: 'text/html',
             body: fs.readFileSync(path.join(root, 'EditorsChoicePlugin/Configuration/configPage.html'), 'utf8') }));
         await settings.goto('http://settings.test/');
+        // Jellyfin's desktop dashboard clips the content wrapper below a fixed app bar.
+        await settings.addStyleTag({ content: `
+            body { margin: 0; padding-top: 48px; }
+            .MuiAppBar-positionFixed { position: fixed; inset: 0 0 auto; height: 48px; }
+            .type-interior > div[data-role=content] { overflow: hidden; }
+        ` });
         await settings.evaluate(() => {
+            const appBar = document.createElement('header');
+            appBar.className = 'MuiAppBar-positionFixed';
+            document.body.prepend(appBar);
             window.config = { Mode: 'RANDOM', BannerHeight: 500, UseHeroLayout: true, EnableAutoplay: true, ShowPlayButton: true,
                 AutoplayInterval: 10, RandomMediaCount: 5, MinimumRating: 0, MinimumCriticRating: 0 };
             window.ApiClient = { getPluginConfiguration: async () => window.config,
@@ -506,6 +515,16 @@ async function expectHeight(page, expected) {
         assert.equal(await settings.locator('#BannerPreviewPanel').isVisible(), false);
         assert.equal(await status(), 'All changes saved');
         assert.equal(await settings.locator('#EditorsChoiceDiscard').isDisabled(), true);
+        await openTab('style');
+        const header = settings.locator('.editorsChoiceSettingsHeader');
+        const tabs = await header.boundingBox();
+        const firstCard = await settings.locator('#EditorsChoicePanel-style .editorsChoiceGroup').first().boundingBox();
+        assert.ok(firstCard.y - (tabs.y + tabs.height) >= 16, 'Leave space below the sticky tabs');
+        assert.equal((await settings.locator('#BannerPreviewPanel').boundingBox()).y, firstCard.y);
+        await settings.evaluate(() => window.scrollTo(0, 300));
+        assert.equal((await header.boundingBox()).y, 48, 'Keep the tabs below the dashboard bar when scrolling');
+        await openTab('content');
+        assert.equal(await settings.evaluate(() => window.scrollY), 0, 'Show the first row of the newly selected tab');
         // Arrow keys move between tabs.
         await settings.focus('#EditorsChoiceTab-content');
         await settings.keyboard.press('ArrowLeft');
