@@ -6,7 +6,8 @@ pixel/percentage/fullscreen heights, mobile overrides, header resizing, reduced
 motion, dimming, video suppression, font choices, settings validation/save/reload, early skeleton height, stable
 hydration, empty results, and error recovery. `features.cjs` covers blurhash
 placeholders, carousel labels, keyboard and TV remote navigation, neighbour
-preloading, translations, and the editor reminder.
+preloading, translations, and the editor reminder. `settings-transfer.cjs` covers
+exporting and importing settings as JSON.
 
 From the repository root, install the test dependencies outside the source tree:
 
@@ -15,6 +16,7 @@ npm install --prefix /tmp/editors-choice-browser-tests playwright@1.63.0 @splide
 /tmp/editors-choice-browser-tests/node_modules/.bin/playwright install chromium
 NODE_PATH=/tmp/editors-choice-browser-tests/node_modules node tests/browser/presentation.cjs
 NODE_PATH=/tmp/editors-choice-browser-tests/node_modules node tests/browser/features.cjs
+NODE_PATH=/tmp/editors-choice-browser-tests/node_modules node tests/browser/settings-transfer.cjs
 ```
 
 On a minimal Linux host, install the browser's OS libraries using Playwright's
