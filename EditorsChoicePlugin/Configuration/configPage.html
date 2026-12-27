@@ -956,6 +956,48 @@
                 margin: 0;
             }
 
+            .editorsChoiceTransferActions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: .75rem;
+                margin: 1rem 0 .5rem;
+            }
+
+            .editorsChoiceTransferActions .emby-button {
+                display: inline-flex;
+                align-items: center;
+                gap: .5rem;
+                width: auto;
+                margin: 0;
+            }
+
+            .editorsChoiceImportResult {
+                margin-top: 1rem;
+                padding: .75rem 1rem;
+                border-left: 4px solid #52b788;
+                border-radius: 4px;
+                background: rgba(82, 183, 136, .12);
+            }
+
+            .editorsChoiceImportResult--warning {
+                border-left-color: #f0b429;
+                background: rgba(240, 180, 41, .12);
+            }
+
+            .editorsChoiceImportResult--error {
+                border-left-color: #e05d5d;
+                background: rgba(224, 93, 93, .12);
+            }
+
+            .editorsChoiceImportResult p {
+                margin: 0;
+            }
+
+            .editorsChoiceImportResult ul {
+                margin: .5rem 0 0;
+                padding-left: 1.25rem;
+            }
+
             @media (max-width: 1099px) {
                 .editorsChoiceSettingsLayout--withPreview {
                     grid-template-columns: minmax(0, 1fr);
@@ -2020,6 +2062,17 @@
                         <textarea is="emby-textarea" class="emby-textarea emby-input" id="HeroCustomCss" rows="8" maxlength="10000" spellcheck="false" placeholder=".editorsChoiceItemOverview { letter-spacing: .01em; }"></textarea>
                         <div class="fieldDescription">Rules are nested inside the banner, so selectors only match banner elements. Sent to signed-in users' browsers; braces must be balanced.</div>
                     </div>
+                    </div>
+                    <div class="editorsChoiceGroup">
+                    <h2>Export and import</h2>
+                    <p class="fieldDescription">Download these settings as a JSON file to keep a backup or share them with another server. Export includes changes you haven't saved yet.</p>
+                    <div class="editorsChoiceTransferActions">
+                        <button is="emby-button" type="button" id="EditorsChoiceExport" class="raised emby-button"><span class="material-icons file_download" aria-hidden="true"></span><span>Export settings</span></button>
+                        <button is="emby-button" type="button" id="EditorsChoiceImport" class="raised emby-button"><span class="material-icons file_upload" aria-hidden="true"></span><span>Import settings</span></button>
+                        <input type="file" id="EditorsChoiceImportFile" accept="application/json,.json" hidden />
+                    </div>
+                    <div class="fieldDescription">Importing fills in the form without saving, so you can review the changes first. Libraries, collections, users and titles that don't exist on this server are left out.</div>
+                    <div id="EditorsChoiceImportResult" class="editorsChoiceImportResult" role="status" aria-live="polite" hidden></div>
                     </div>
                     </section>
                         </div>

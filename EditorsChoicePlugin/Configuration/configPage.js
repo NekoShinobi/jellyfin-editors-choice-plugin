@@ -245,7 +245,68 @@ function clampEasingPoints(points) {
 const openingGradient = "radial-gradient(circle at 78% 28%, rgba(126, 87, 194, 0.48), transparent 31%), radial-gradient(circle at 65% 78%, rgba(0, 164, 220, 0.3), transparent 34%), linear-gradient(125deg, #0d111a 8%, #1b2030 48%, #131722 100%)";
 const previewTabs = new Set(["opening", "layout", "style", "motion"]);
 const tabStorageKey = "editorsChoiceSettingsTab";
-const untrackedFields = new Set(["OpeningSlidePreset", "OpeningSlideMediaSearch", "OpeningSlideBackgroundSearch"]);
+const untrackedFields = new Set(["OpeningSlidePreset", "OpeningSlideMediaSearch", "OpeningSlideBackgroundSearch", "EditorsChoiceImportFile"]);
+const settingsFileFormat = 1;
+// Derived from other settings or kept only for older XML files, so never exported or imported.
+const transferExcludedKeys = new Set(["DoScriptInject", "FileTransformation", "UseHeroLayout", "Heading", "ShowRandomMedia"]);
+const nullableTransferKeys = new Set([
+    "EditorUserId", "PlayButtonText", "OpeningSlideMediaId", "OpeningSlideMediaName",
+    "OpeningSlideBackgroundItemId", "OpeningSlideBackgroundItemName", "OpeningSlideBackgroundUrl",
+    "OpeningSlidePrimaryButtonText", "OpeningSlidePrimaryButtonUrl",
+    "OpeningSlideSecondaryButtonText", "OpeningSlideSecondaryButtonUrl",
+]);
+
+function isPlainObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+// Accepts a file written by Export, or the raw object from GET /Plugins/{id}/Configuration.
+function parseSettingsFile(text) {
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch {
+        throw new Error("The file isn't valid JSON.");
+    }
+    if (!isPlainObject(data)) throw new Error("The file doesn't contain Editor's Choice settings.");
+    if (data.pluginId && String(data.pluginId).toLowerCase() !== pluginId) {
+        throw new Error("The file holds settings for a different plugin.");
+    }
+    const settings = Object.hasOwn(data, "settings") ? data.settings : data;
+    if (!isPlainObject(settings)) throw new Error("The file doesn't contain Editor's Choice settings.");
+    return { settings, newerFormat: Number(data.formatVersion) > settingsFileFormat };
+}
+
+function transferValueMatches(key, current, value) {
+    if (nullableTransferKeys.has(key)) return value === null || typeof value === "string";
+    if (Array.isArray(current)) return Array.isArray(value) && value.every((entry) => typeof entry === "string");
+    if (current === null || current === undefined) return value === null || typeof value === "string";
+    if (typeof current === "number") return typeof value === "number" && Number.isFinite(value);
+    return typeof value === typeof current;
+}
+
+// Keeps only settings this version knows, with the type it expects.
+function filterImportedSettings(settings, template) {
+    const accepted = {};
+    const ignored = [];
+    for (const [key, value] of Object.entries(settings)) {
+        if (transferExcludedKeys.has(key)) continue;
+        if (!Object.hasOwn(template, key) || !transferValueMatches(key, template[key], value)) {
+            ignored.push(key);
+            continue;
+        }
+        accepted[key] = Array.isArray(value) ? [...value] : value;
+    }
+    return { accepted, ignored };
+}
+
+function normalizeItemId(id) {
+    return String(id || "").replaceAll("-", "").toLowerCase();
+}
+
+function plural(count, singular, pluralForm = `${singular}s`) {
+    return `${count} ${count === 1 ? singular : pluralForm}`;
+}
 
 export default function (view) {
     const ApiClient = globalThis.ApiClient;
@@ -1601,6 +1662,169 @@ export default function (view) {
         return config;
     }
 
+    /* ===== Export and import ===== */
+
+    // The settings Save would store, including changes not saved yet.
+    function currentFormConfig() {
+        return applyFormToConfig(structuredClone(state.config || {}));
+    }
+
+    function exportSettings() {
+        if (!state.loaded) return;
+        const settings = currentFormConfig();
+        for (const key of transferExcludedKeys) delete settings[key];
+        const file = {
+            plugin: "Editor's Choice",
+            pluginId,
+            formatVersion: settingsFileFormat,
+            exportedAt: new Date().toISOString(),
+            settings,
+        };
+        const url = URL.createObjectURL(new Blob([`${JSON.stringify(file, null, 2)}\n`], { type: "application/json" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `editors-choice-settings-${file.exportedAt.slice(0, 10)}.json`;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function showImportResult(kind, message, notes = []) {
+        const result = field("EditorsChoiceImportResult");
+        const paragraph = document.createElement("p");
+        paragraph.textContent = message;
+        result.replaceChildren(paragraph);
+        if (notes.length) {
+            const list = document.createElement("ul");
+            list.append(...notes.map((note) => Object.assign(document.createElement("li"), { textContent: note })));
+            result.append(list);
+        }
+        result.classList.toggle("editorsChoiceImportResult--warning", kind === "warning");
+        result.classList.toggle("editorsChoiceImportResult--error", kind === "error");
+        result.hidden = false;
+    }
+
+    function listedIds(containerId) {
+        return new Map(Array.from(field(containerId).querySelectorAll("input[data-id]"))
+            .map((input) => [normalizeItemId(input.dataset.id), input.dataset.id]));
+    }
+
+    // Libraries and collections are matched by ID, so only ones on this server are kept.
+    function keepKnownIds(ids, known, label, notes) {
+        const kept = [];
+        for (const id of ids) {
+            const match = known.get(normalizeItemId(id));
+            if (match && !kept.includes(match)) kept.push(match);
+        }
+        const dropped = ids.length - kept.length;
+        if (dropped) notes.push(`${plural(dropped, label)} not found on this server ${dropped === 1 ? "was" : "were"} left out.`);
+        return kept;
+    }
+
+    async function findItems(ids) {
+        const wanted = ids.filter(Boolean);
+        if (!wanted.length) return new Map();
+        try {
+            const response = await ApiClient.getItems(ApiClient.getCurrentUserId(), { Ids: wanted.join(","), Fields: "ProductionYear" });
+            const items = Array.isArray(response?.Items) ? response.Items : [];
+            return new Map(items.map((item) => [normalizeItemId(item.Id), item]));
+        } catch (error) {
+            console.debug("Editor's Choice: imported titles could not be checked.", error);
+            return new Map();
+        }
+    }
+
+    async function resolveImportedIds(config, accepted, notes) {
+        if (Object.hasOwn(accepted, "EditorUserId") && config.EditorUserId && config.EditorUserId !== "none") {
+            const users = Array.from(field("EditorUserId").options).map((option) => option.value);
+            const match = users.find((id) => normalizeItemId(id) === normalizeItemId(config.EditorUserId));
+            if (!match) notes.push("The favourites user isn't on this server, so no user is selected.");
+            config.EditorUserId = match || null;
+        }
+        if (Object.hasOwn(accepted, "FilteredLibraries")) {
+            config.FilteredLibraries = keepKnownIds(config.FilteredLibraries, listedIds("LibraryList"), "library", notes);
+        }
+        if (Object.hasOwn(accepted, "SelectedCollections")) {
+            config.SelectedCollections = keepKnownIds(config.SelectedCollections, listedIds("CollectionsList"), "collection", notes);
+        }
+        const media = [
+            ["OpeningSlideMediaId", "OpeningSlideMediaName", "The opening slide's featured title"],
+            ["OpeningSlideBackgroundItemId", "OpeningSlideBackgroundItemName", "The opening slide's background title"],
+        ].filter(([idKey]) => Object.hasOwn(accepted, idKey) && config[idKey]);
+        const items = await findItems(media.map(([idKey]) => config[idKey]));
+        for (const [idKey, nameKey, label] of media) {
+            const item = items.get(normalizeItemId(config[idKey]));
+            if (item) {
+                config[idKey] = item.Id;
+                config[nameKey] = item.ProductionYear ? `${item.Name} (${item.ProductionYear})` : item.Name;
+            } else {
+                notes.push(`${label}${config[nameKey] ? `, ${config[nameKey]},` : ""} isn't on this server. Choose another title before saving.`);
+                config[idKey] = null;
+                config[nameKey] = null;
+            }
+        }
+    }
+
+    // Controls that applyConfig leaves alone because they render after the page loads.
+    function applyServerSelections(config, accepted, notes) {
+        field("EditorUserId").value = config.EditorUserId || "none";
+        const libraries = new Set(config.FilteredLibraries || []);
+        field("LibraryList").querySelectorAll("input[data-id]").forEach((input) => { input.checked = libraries.has(input.dataset.id); });
+        const collections = new Set(config.SelectedCollections || []);
+        field("CollectionsList").querySelectorAll("input[data-id]").forEach((input) => { input.checked = collections.has(input.dataset.id); });
+        if (Object.hasOwn(accepted, "MaximumParentRating") || Object.hasOwn(accepted, "MaximumParentRatingSubscore")) {
+            const rating = Number(config.MaximumParentRating) === -2
+                ? "-2" : `${config.MaximumParentRating},${config.MaximumParentRatingSubscore ?? 0}`;
+            const select = field("MaximumParentRating");
+            const known = Array.from(select.options).some((option) => option.value === rating);
+            if (!known) notes.push("The maximum parental rating isn't available on this server, so the user profile limit is used.");
+            select.value = known ? rating : "-2";
+        }
+    }
+
+    // A choice this version doesn't offer falls back to the first option, which is the default.
+    function resetUnknownChoices() {
+        form.querySelectorAll("select").forEach((select) => {
+            if (select.selectedIndex === -1 && select.options.length) select.selectedIndex = 0;
+        });
+    }
+
+    async function importSettings(file) {
+        if (!file || !state.loaded) return;
+        Dashboard.showLoadingMsg();
+        try {
+            if (file.size > 1024 * 1024) throw new Error("The file is too large to be an Editor's Choice settings file.");
+            const { settings, newerFormat } = parseSettingsFile(await file.text());
+            await Promise.all([loadUsers(), loadLibraries(), loadCollections(), loadRatings()]);
+            const config = currentFormConfig();
+            const { accepted, ignored } = filterImportedSettings(settings, config);
+            if (!Object.keys(accepted).length) throw new Error("The file doesn't contain any settings this version can use.");
+            Object.assign(config, accepted);
+            const notes = [];
+            if (newerFormat) notes.push("The file was made by a newer version of the plugin; settings this version doesn't know were skipped.");
+            await resolveImportedIds(config, accepted, notes);
+            applyConfig(config);
+            applyServerSelections(config, accepted, notes);
+            resetUnknownChoices();
+            // Run the values through the same limits as Save, so out-of-range numbers use their defaults.
+            const normalized = applyFormToConfig(structuredClone(config));
+            applyConfig(normalized);
+            resetUnknownChoices();
+            if (ignored.length) notes.push(`Skipped ${plural(ignored.length, "unrecognised setting")}: ${ignored.join(", ")}.`);
+            refreshDirtyState();
+            updatePreview();
+            showImportResult(notes.length ? "warning" : "success",
+                `Imported ${file.name}. Review the changes, then select Save to apply them.`, notes);
+        } catch (error) {
+            console.error("Editor's Choice: settings import failed.", error);
+            showImportResult("error", `${file.name} couldn't be imported. ${error.message || ""}`.trim());
+        } finally {
+            field("EditorsChoiceImportFile").value = "";
+            Dashboard.hideLoadingMsg();
+        }
+    }
+
     async function handleShow() {
         updateStickyLayout();
         window.addEventListener("resize", updateStickyLayout);
@@ -1682,6 +1906,9 @@ export default function (view) {
     field("HeroCustomCss").addEventListener("input", validateCustomCss);
     field("HeroMetadataFieldList").addEventListener("click", moveMetadataField);
     field("EditorsChoiceDiscard").addEventListener("click", discardChanges);
+    field("EditorsChoiceExport").addEventListener("click", exportSettings);
+    field("EditorsChoiceImport").addEventListener("click", () => field("EditorsChoiceImportFile").click());
+    field("EditorsChoiceImportFile").addEventListener("change", (event) => importSettings(event.target.files?.[0]));
     form.addEventListener("input", (event) => {
         if (!event.target.matches('input[name="mode"]')) updateConditionalVisibility();
     });
