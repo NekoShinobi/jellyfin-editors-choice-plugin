@@ -7,8 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const html = fs.readFileSync(path.join(root, 'EditorsChoicePlugin/Configuration/configPage.html'), 'utf8');
-const script = fs.readFileSync(path.join(root, 'EditorsChoicePlugin/Configuration/configPage.js'), 'utf8')
-    .replace('export default function (view)', 'window.initializeConfig = function (view)');
+const script = require('./settings-script.cjs')(root);
 const stringsDir = path.join(root, 'EditorsChoicePlugin/Configuration/Strings');
 const languages = fs.readdirSync(stringsDir).map(file => path.basename(file, '.json')).sort();
 // Every English string any table translates, so a key missing from one table is caught.

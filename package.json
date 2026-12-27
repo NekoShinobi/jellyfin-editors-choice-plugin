@@ -1,0 +1,15 @@
+{
+  "name": "editors-choice-web",
+  "private": true,
+  "description": "Builds and type-checks the banner and settings page scripts that the plugin embeds.",
+  "type": "module",
+  "scripts": {
+    "build": "node web/build.mjs",
+    "check": "node web/build.mjs --check && npm run typecheck",
+    "typecheck": "tsc -p web/client && tsc -p web/settings"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

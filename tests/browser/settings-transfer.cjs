@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
+const settingsScript = require('./settings-script.cjs');
 const errors = [];
 
 async function settingsPage(browser, config) {
@@ -39,7 +40,7 @@ async function settingsPage(browser, config) {
         window.alerts = [];
         window.Dashboard = { showLoadingMsg() {}, hideLoadingMsg() {}, alert: text => alerts.push(text), processPluginConfigurationUpdateResult() {} };
     }, config);
-    await page.addScriptTag({ content: fs.readFileSync(path.join(root, 'EditorsChoicePlugin/Configuration/configPage.js'), 'utf8').replace('export default function (view)', 'window.initializeConfig = function (view)') });
+    await page.addScriptTag({ content: settingsScript(root) });
     await page.evaluate(() => {
         const view = document.querySelector('.editorsChoiceConfigurationPage');
         initializeConfig(view);
