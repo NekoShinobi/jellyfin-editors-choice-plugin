@@ -1,8 +1,8 @@
 // @ts-check
 // Entry point: watches for Jellyfin's home page and adds the banner to it.
-import { scheduleSetup, setup } from "./setup";
-import { HOME_CONTAINER_SELECTOR, bannerSliders, currentUser, pendingBanners } from "./state";
-import { getLocalizedString } from "./strings";
+import { scheduleSetup, setup } from "./setup.js";
+import { HOME_CONTAINER_SELECTOR, bannerSliders, currentUser, pendingBanners } from "./state.js";
+import { getLocalizedString } from "./strings.js";
 
 /**
  * @param {Node} node

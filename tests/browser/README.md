@@ -12,6 +12,9 @@ exporting and importing settings as JSON. `settings-translations.cjs` opens the
 settings page in every translated language and fails on any English text left on
 the page, including text written by the page's script.
 
+The checks load the generated `client.js` and `configPage.js`, so run `npm run build`
+first after changing anything in `web/`.
+
 From the repository root, install the test dependencies outside the source tree:
 
 ```sh

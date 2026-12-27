@@ -1,6 +1,6 @@
 // @ts-check
 // Loads the plugin's copy of the Splide carousel.
-import { waitForBannerClient } from "./shell";
+import { waitForBannerClient } from "./shell.js";
 
 // Splide ships with the plugin and is served next to this script, so the banner needs
 // no third-party CDN. Captured now: currentScript is only set while the script first runs.

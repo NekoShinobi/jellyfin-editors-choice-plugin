@@ -1,16 +1,16 @@
 // @ts-check
 // Creates each banner: fetches the slides, renders them, and mounts the carousel.
-import { applyBannerAppearance, applyBannerFonts, applyBannerGeometry, applyBannerTokens, bannerChoice, bannerEasing, bannerHeightPixels, bannerIndicatorStyle } from "./appearance";
-import { applyBlurhashPlaceholders } from "./blurhash";
-import { bannerNumber } from "./format";
-import { pauseThemeVideos, prepareHeroBackdrop, prepareThemeVideo } from "./media";
-import { bindBannerKeyboard, preloadSlideImages, updateSlideInertness } from "./navigation";
-import { bannerPresentation, createBannerShell, finishBannerLoading, showBannerMessage, waitForBannerClient } from "./shell";
-import { renderHeroSlide, renderOpeningMessage } from "./slide";
-import { ensureSplideLoaded } from "./splide";
-import { EDITORS_CHOICE_ADDED_CLASS, EDITORS_CHOICE_LOADING_CLASS, HOME_CONTAINER_SELECTOR, bannerSliders, currentUser, initializedContainers, initializingContainers, pendingBanners } from "./state";
-import { getLocalizedString } from "./strings";
-import { bannerTransition, bannerTransitionEffects } from "./transitions";
+import { applyBannerAppearance, applyBannerFonts, applyBannerGeometry, applyBannerTokens, bannerChoice, bannerEasing, bannerHeightPixels, bannerIndicatorStyle } from "./appearance.js";
+import { applyBlurhashPlaceholders } from "./blurhash.js";
+import { bannerNumber } from "./format.js";
+import { pauseThemeVideos, prepareHeroBackdrop, prepareThemeVideo } from "./media.js";
+import { bindBannerKeyboard, preloadSlideImages, updateSlideInertness } from "./navigation.js";
+import { bannerPresentation, createBannerShell, finishBannerLoading, showBannerMessage, waitForBannerClient } from "./shell.js";
+import { renderHeroSlide, renderOpeningMessage } from "./slide.js";
+import { ensureSplideLoaded } from "./splide.js";
+import { EDITORS_CHOICE_ADDED_CLASS, EDITORS_CHOICE_LOADING_CLASS, HOME_CONTAINER_SELECTOR, bannerSliders, currentUser, initializedContainers, initializingContainers, pendingBanners } from "./state.js";
+import { getLocalizedString } from "./strings.js";
+import { bannerTransition, bannerTransitionEffects } from "./transitions.js";
 
 /* ===== Main setup ===== */
 /** Adds a banner to each home page container that doesn't have one yet. */

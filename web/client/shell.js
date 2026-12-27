@@ -1,11 +1,11 @@
 // @ts-check
 // The banner shell shown while slides load, loading and error states, and the Splide extension that keeps its size current.
-import { applyBannerAppearance, applyBannerFonts, applyBannerGeometry, applyBannerTokens } from "./appearance";
-import { bannerNumber } from "./format";
-import { pauseThemeVideos } from "./media";
-import { EDITORS_CHOICE_ADDED_CLASS, bannerSliders, pendingBanners } from "./state";
-import { getLocalizedString } from "./strings";
-import { container } from "./template";
+import { applyBannerAppearance, applyBannerFonts, applyBannerGeometry, applyBannerTokens } from "./appearance.js";
+import { bannerNumber } from "./format.js";
+import { pauseThemeVideos } from "./media.js";
+import { EDITORS_CHOICE_ADDED_CLASS, bannerSliders, pendingBanners } from "./state.js";
+import { getLocalizedString } from "./strings.js";
+import { container } from "./template.js";
 
 /**
  * The shell template is parsed before Jellyfin applies the user's language.

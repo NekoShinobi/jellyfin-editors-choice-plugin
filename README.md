@@ -150,6 +150,24 @@ Install the .NET 10 SDK, then run `dotnet build EditorsChoicePlugin.sln --config
 
 Run the regression tests with `dotnet test tests/EditorsChoicePlugin.Tests/EditorsChoicePlugin.Tests.csproj --configuration Release`. They cover array-backed library results, legacy configuration defaults, presentation setting validation, and the bundled carousel files. See [browser checks](tests/browser/README.md) for the interactive settings and carousel tests.
 
+### Banner and settings page scripts
+
+The home page banner and the settings page are written as JavaScript modules in
+`web/client` and `web/settings`, checked with TypeScript through JSDoc comments
+(`// @ts-check`). esbuild bundles them into the files the plugin embeds:
+`EditorsChoicePlugin/Api/client.js`, `EditorsChoicePlugin/Configuration/configPage.js`,
+and `configPage.html` (from `web/settings/page.html` and `page.css`). Those files are
+generated but committed, so the .NET build does not need Node. After changing anything
+in `web/`, install Node.js 22 or later and run:
+
+```sh
+npm ci
+npm run build   # regenerate the embedded files
+npm run check   # fail if they are out of date, then type-check
+```
+
+CI runs `npm run check` on every push and pull request.
+
 To build for Jellyfin 10.11 instead, run `dotnet build EditorsChoicePlugin.sln --configuration Release -p:JellyfinVersion=10.11.0`. That package is written under `net9.0`. Add the same `-p:JellyfinVersion=10.11.0` option to the test command to test that target (requires the .NET 9 runtime).
 
 | Jellyfin server | Plugin version series | Runtime | Package target ABI |

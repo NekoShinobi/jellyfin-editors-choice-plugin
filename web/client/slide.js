@@ -1,8 +1,8 @@
 // @ts-check
 // HTML for media and opening slides: title, metadata, description, poster, and buttons.
-import { bannerHeightPixels, bannerTitleScales } from "./appearance";
-import { bannerNumber, buildCustomButtonStyle, escapeHtml, formatRuntime, isFiniteNumber, isInteger } from "./format";
-import { getLocalizedString } from "./strings";
+import { bannerHeightPixels, bannerTitleScales } from "./appearance.js";
+import { bannerNumber, buildCustomButtonStyle, escapeHtml, formatRuntime, isFiniteNumber, isInteger } from "./format.js";
+import { getLocalizedString } from "./strings.js";
 
 const heroMetadataFields = ["type", "rating", "critic", "year", "runtime", "official", "genres", "ends"];
 const defaultHeroMetadataFields = ["type", "rating", "year", "runtime", "official"];

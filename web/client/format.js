@@ -1,6 +1,6 @@
 // @ts-check
 // Small formatting and number helpers.
-import { getLanguage } from "./strings";
+import { getLanguage } from "./strings.js";
 
 /**
  * @param {unknown} value

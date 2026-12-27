@@ -37,6 +37,8 @@ async function bundle(entry, format, outfile) {
         charset: "utf8",
         legalComments: "none",
         loader: { ".css": "text", ".html": "text" },
+        // The tsconfig files only drive type checking; don't let them change the output.
+        tsconfigRaw: {},
         banner: { js: `// ${notice(path.posix.dirname(entry) + "/")}` },
         logLevel: "warning",
     });

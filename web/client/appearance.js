@@ -1,6 +1,6 @@
 // @ts-check
 // Applies the size, layout, and style settings to the banner element.
-import { bannerNumber } from "./format";
+import { bannerNumber } from "./format.js";
 
 /** @type {Record<string, number>} */
 export const bannerTitleScales = { small: 0.8, medium: 1, large: 1.25, xlarge: 1.5 };
