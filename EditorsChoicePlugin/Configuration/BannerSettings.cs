@@ -10,7 +10,7 @@ public static class BannerSettings
 
     public const int CustomCssMaxLength = 10000;
 
-    // Cubic Bézier control points (x1, y1, x2, y2). Keep in sync with easingPresets in configPage.js.
+    // Cubic Bézier control points (x1, y1, x2, y2). Keep in sync with easingPresets in web/settings/presets.js.
     public static readonly IReadOnlyDictionary<string, double[]> EasingPresets = new Dictionary<string, double[]>
     {
         ["smooth"] = [0.22, 1, 0.36, 1],
