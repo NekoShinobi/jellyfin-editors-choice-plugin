@@ -34,7 +34,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     /// <summary>
     /// Languages with a settings page translation in Configuration/Strings. Keep in sync
-    /// with translatedLanguages in configPage.js.
+    /// with translatedLanguages in web/settings/i18n.js.
     /// </summary>
     public static IReadOnlyList<string> SettingsLanguages { get; } = ["de", "es", "fr", "it", "ja", "pt", "ru", "zh"];
 

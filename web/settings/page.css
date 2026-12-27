@@ -1,0 +1,1016 @@
+.mdl-radio {
+    box-sizing: border-box;
+    display: inline-block;
+    line-height: 24px;
+    margin: 0;
+    position: relative;
+}
+
+.radio-label-block {
+    align-items: center;
+    display: flex;
+    margin-bottom: 0.5em;
+    margin-top: 0.5em;
+}
+
+/* Selection modes are cards: the whole rectangle is the click target. */
+.editorsChoiceModeOptions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: .75rem;
+}
+
+.editorsChoiceModeOptions .radio-label-block {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    align-content: start;
+    column-gap: .75rem;
+    row-gap: .3rem;
+    margin: 0;
+    padding: .9rem 1rem;
+    border: 1px solid var(--ec-line);
+    border-radius: 8px;
+    background: rgba(128, 128, 128, .06);
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.editorsChoiceModeOptions .radio-label-block:hover {
+    border-color: rgba(128, 128, 128, .6);
+}
+
+.editorsChoiceModeOptions .radio-label-block:has(.mdl-radio__button:checked) {
+    border-color: var(--ec-accent);
+    background: color-mix(in srgb, var(--ec-accent) 12%, transparent);
+}
+
+.editorsChoiceModeOptions .radio-label-block:has(.mdl-radio__button:focus-visible) {
+    outline: 2px solid var(--ec-accent);
+    outline-offset: 2px;
+}
+
+.editorsChoiceModeOptions .mdl-radio__circles {
+    grid-row: 1;
+    margin: 0;
+}
+
+.editorsChoiceModeOptions .mdl-radio__label {
+    grid-row: 1;
+    grid-column: 2;
+    font-weight: 600;
+}
+
+.editorsChoiceModeOptions .radio-label-block .fieldDescription {
+    grid-row: 2;
+    grid-column: 2;
+    margin: 0;
+}
+
+.mdl-radio__button {
+    appearance: none;
+    border: none;
+    height: 1px;
+    line-height: 24px;
+    margin: 0;
+    opacity: 0;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+}
+
+.mdl-radio__circles {
+    border-radius: 50%;
+    cursor: pointer;
+    height: 1.08em;
+    position: relative;
+    width: 1.08em;
+}
+
+[dir="ltr"] .mdl-radio__circles {
+    margin-right: 0.54em;
+}
+
+[dir="rtl"] .mdl-radio__circles {
+    margin-left: 0.54em;
+}
+
+.mdl-radio__circles svg {
+    height: 100%;
+    overflow: visible;
+    position: absolute;
+    top: 0;
+    width: 100%;
+    z-index: 1;
+}
+
+[dir="ltr"] .mdl-radio__circles svg {
+    left: 0;
+}
+
+[dir="rtl"] .mdl-radio__circles svg {
+    right: 0;
+}
+
+.mdl-radio__button:disabled + .mdl-radio__circles {
+    cursor: auto;
+}
+
+.mdl-radio__button:disabled + .mdl-radio__circles .mdl-radio__outer-circle {
+    color: rgba(0, 0, 0, 0.26);
+}
+
+.mdl-radio.show-focus .mdl-radio__button:focus + .mdl-radio__circles .mdl-radio__outer-circle {
+    color: rgb(0, 164, 220);
+}
+
+.mdl-radio__inner-circle {
+    transform: scale(0);
+    transform-origin: 50% 50%;
+    transition-duration: 0.2s;
+    transition-property: transform, -webkit-transform;
+}
+
+.mdl-radio__button:checked + .mdl-radio__circles .mdl-radio__inner-circle {
+    transform: scale(1);
+}
+
+.mdl-radio__button:disabled + .mdl-radio__circles .mdl-radio__inner-circle {
+    color: rgba(0, 0, 0, 0.26);
+}
+
+.mdl-radio.show-focus .mdl-radio__button:focus + .mdl-radio__circles .mdl-radio__inner-circle {
+    color: rgb(0, 164, 220);
+}
+
+.mdl-radio__focus-circle {
+    background: rgb(0, 164, 220);
+    border-radius: 50%;
+    box-sizing: border-box;
+    height: 100%;
+    left: 0;
+    margin: 0;
+    opacity: 0.26;
+    position: absolute;
+    top: 0;
+    transform: scale(0);
+    transition-duration: 0.2s;
+    transition-property: transform, -webkit-transform;
+    width: 100%;
+}
+
+.mdl-radio.show-focus .mdl-radio__button:focus + .mdl-radio__circles .mdl-radio__focus-circle {
+    transform: scale(1.75);
+}
+
+.mdl-radio__label {
+    cursor: pointer;
+}
+
+.mdl-radio__button:disabled + .mdl-radio__label {
+    color: rgba(0, 0, 0, 0.26);
+    cursor: auto;
+}
+
+.radio-label-block .fieldDescription {
+    margin-left: 1em;
+}
+
+.checkboxContainer .fieldDescription {
+    width: 100%;
+}
+
+.editorsChoiceConfigurationForm hr {
+    border-color: #292929c2;
+}
+
+.editorsChoiceOpeningPanel {
+    margin: 0;
+}
+
+.editorsChoiceSearchRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .6rem;
+    align-items: end;
+}
+
+.editorsChoiceSearchRow .inputContainer,
+.editorsChoiceSearchRow .selectContainer {
+    margin-bottom: 0;
+}
+
+.editorsChoiceButtonStyleGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+}
+
+.editorsChoiceButtonStyleGrid .inputContainer {
+    margin-bottom: .75rem;
+}
+
+@media (max-width: 600px) {
+    .editorsChoiceSearchRow {
+        grid-template-columns: 1fr;
+    }
+
+    .editorsChoiceButtonStyleGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.editorsChoiceConfigurationPage {
+    --ec-accent: var(--jf-palette-primary-main, #00a4dc);
+    --ec-line: rgba(128, 128, 128, .28);
+    --ec-muted: rgba(128, 128, 128, .95);
+}
+
+/* Hidden only while a translation loads, so the page does not change language in view. */
+.editorsChoiceConfigurationForm.editorsChoiceLocalizing {
+    visibility: hidden;
+}
+
+/* Several preview and layout elements set display; keep hidden ones hidden. */
+.editorsChoiceConfigurationPage [hidden] {
+    display: none !important;
+}
+
+/* Keep Jellyfin's clipping without making the wrapper the scroll container
+   for the sticky header, preview and save bar. */
+.editorsChoiceConfigurationPage.type-interior > div[data-role="content"] {
+    overflow: clip;
+}
+
+/* Jellyfin's dashboard limits forms to 54em; use the page width instead. */
+.editorsChoiceConfigurationPage form.editorsChoiceConfigurationForm {
+    max-width: none;
+    padding-top: var(--ec-header-offset, 0px);
+}
+
+.editorsChoiceSettingsHeader {
+    position: sticky;
+    top: var(--ec-sticky-top, 0px);
+    z-index: 5;
+    padding-top: .5rem;
+    background: var(--ec-settings-bg, #101010);
+}
+
+.editorsChoiceSettingsHeader h1 {
+    margin: 0 0 .25rem;
+}
+
+.editorsChoiceSettingsHeader > .fieldDescription {
+    margin: 0 0 .75rem;
+}
+
+.editorsChoiceTabs {
+    display: flex;
+    gap: .15rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--ec-line);
+    scrollbar-width: none;
+}
+
+.editorsChoiceTabs::-webkit-scrollbar {
+    display: none;
+}
+
+.editorsChoiceTab {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 -1px;
+    padding: .8rem 1.1rem .85rem;
+    text-align: center;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: inherit;
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    opacity: .7;
+    cursor: pointer;
+}
+
+.editorsChoiceTab:hover,
+.editorsChoiceTab[aria-selected="true"] {
+    opacity: 1;
+}
+
+.editorsChoiceTab[aria-selected="true"] {
+    border-bottom-color: var(--ec-accent);
+}
+
+.editorsChoiceTab:focus-visible {
+    outline: 2px solid var(--ec-accent);
+    outline-offset: -2px;
+}
+
+/* Positioned so the label stays centred over the underline. */
+.editorsChoiceTabDot {
+    position: absolute;
+    top: .7rem;
+    right: .35rem;
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: #f0b429;
+    visibility: hidden;
+}
+
+.editorsChoiceTab--dirty .editorsChoiceTabDot {
+    visibility: visible;
+}
+
+.editorsChoiceVisuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.editorsChoiceSettingsLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+    padding-top: 1.5rem;
+}
+
+.editorsChoiceSettingsLayout--withPreview {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+}
+
+.editorsChoiceSettingsPanels {
+    min-width: 0;
+}
+
+/* Each heading's settings form a card; cards sit side by side when space allows. */
+.editorsChoiceSettingsPanels section[data-tab-panel] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.editorsChoiceGroup {
+    min-width: 0;
+    padding: 1.25rem 1.25rem .5rem;
+    border: 1px solid var(--ec-line);
+    border-radius: 10px;
+    background: rgba(128, 128, 128, .04);
+    /* Keep headings clear of the sticky tab bar when scrolled into view. */
+    scroll-margin-top: calc(var(--ec-sticky-top, 0px) + var(--ec-tabs-height, 0px) + 1rem);
+}
+
+/* A tab with a single group uses the full width. */
+.editorsChoiceGroup:only-child {
+    grid-column: 1 / -1;
+}
+
+.editorsChoiceSettingsPanels h2 {
+    margin: 0 0 1rem;
+}
+
+.editorsChoiceFieldGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    column-gap: .75rem;
+}
+
+.editorsChoiceMetadataFields {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--ec-line);
+    border-radius: 6px;
+}
+
+.editorsChoiceMetadataFields li {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .15rem .35rem .15rem .75rem;
+    border-top: 1px solid var(--ec-line);
+}
+
+.editorsChoiceMetadataFields li:first-child {
+    border-top: 0;
+}
+
+.editorsChoiceMetadataFields .emby-checkbox-label {
+    flex: 1;
+    margin: 0;
+}
+
+.editorsChoiceMetadataFields .paper-icon-button-light:disabled {
+    opacity: .3;
+}
+
+.editorsChoicePreviewPanel {
+    position: sticky;
+    top: calc(var(--ec-sticky-top, 0px) + var(--ec-tabs-height, 0px) + 1rem);
+    display: grid;
+    gap: .75rem;
+    min-width: 0;
+}
+
+.editorsChoicePreviewHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.editorsChoicePreviewHeading h3 {
+    margin: 0;
+}
+
+.editorsChoiceSegmented {
+    display: inline-flex;
+    padding: .2rem;
+    border-radius: 6px;
+    background: rgba(128, 128, 128, .18);
+}
+
+.editorsChoiceSegmented button {
+    padding: .3rem .8rem;
+    border: 0;
+    border-radius: 4px;
+    color: inherit;
+    background: none;
+    font: inherit;
+    font-size: .9em;
+    opacity: .75;
+    cursor: pointer;
+}
+
+.editorsChoiceSegmented button[aria-pressed="true"] {
+    background: rgba(128, 128, 128, .35);
+    opacity: 1;
+}
+
+.editorsChoicePreviewStage {
+    display: grid;
+    justify-items: center;
+    overflow: hidden;
+    border: 1px solid var(--ec-line);
+    border-radius: 8px;
+    background: #0b0b0b;
+}
+
+.editorsChoicePreviewStage--mobile {
+    padding: .9rem 0;
+}
+
+.editorsChoicePreviewViewport {
+    width: 100%;
+    container-type: inline-size;
+}
+
+.editorsChoicePreviewStage--mobile .editorsChoicePreviewViewport {
+    width: 240px;
+    overflow: hidden;
+    border: 3px solid #2a2a2a;
+    border-radius: 16px;
+}
+
+/* The frame is a scaled copy of the banner: 1em equals 16px on a
+   1440px-wide desktop or a 390px-wide phone. */
+.editorsChoiceSettingsPreview {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    color: rgba(255, 255, 255, .8);
+    background: #101319;
+    font-size: calc(100cqw * 16 / 1440);
+    line-height: 1.35;
+}
+
+.editorsChoicePreviewStage--mobile .editorsChoiceSettingsPreview {
+    font-size: calc(100cqw * 16 / 390);
+}
+
+.editorsChoiceSettingsPreview[data-frame="inset"] {
+    margin: 0 3.3%;
+}
+
+.editorsChoicePreviewBackdrop,
+.editorsChoicePreviewScrim,
+.editorsChoicePreviewDimming {
+    position: absolute;
+    inset: 0;
+}
+
+.editorsChoicePreviewBackdrop {
+    background-color: #283c49;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+/* Matches the banner, where the scrim lives inside the masked backdrop. */
+.editorsChoicePreviewBackdrop,
+.editorsChoicePreviewScrim {
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, rgba(0, 0, 0, .9) 55%, rgba(0, 0, 0, .4) 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 40%, rgba(0, 0, 0, .9) 55%, rgba(0, 0, 0, .4) 70%, transparent 100%);
+}
+
+.editorsChoicePreviewHeaderBar {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 1.2em;
+    height: 5em;
+    padding: 0 3.3%;
+    color: rgba(255, 255, 255, .85);
+    background: linear-gradient(rgba(0, 0, 0, .55), transparent);
+    font-size: .9em;
+}
+
+.editorsChoicePreviewHeaderBar span:first-child {
+    padding: .2em .8em;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .15);
+}
+
+.editorsChoicePreviewContent {
+    position: absolute;
+    z-index: 2;
+    right: 3.3%;
+    left: 3.3%;
+    display: grid;
+    grid-template-columns: minmax(0, 40.6em);
+    column-gap: 2.5em;
+    align-items: center;
+    justify-content: start;
+}
+
+.editorsChoicePreviewPoster {
+    width: auto;
+    height: 75%;
+    aspect-ratio: 2 / 3;
+    border-radius: .45em;
+    background: #2b3440 center / cover no-repeat;
+    box-shadow: 0 1.1em 2.8em rgba(4, 9, 15, .42);
+}
+
+.editorsChoicePreviewInfo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    height: 75%;
+    padding-bottom: 3.25em;
+    box-sizing: border-box;
+}
+
+.editorsChoicePreviewMain {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.editorsChoicePreviewLogo {
+    display: block;
+    width: min(18.75em, 100%);
+    height: 5em;
+    object-fit: contain;
+    object-position: left center;
+}
+
+.editorsChoicePreviewTitle {
+    display: flex;
+    align-items: center;
+    height: 2.78em;
+    margin: 0;
+    overflow: hidden;
+    color: #fff;
+    font-size: 1.8em;
+    font-weight: 600;
+    line-height: 1.08;
+}
+
+.editorsChoicePreviewSubtitle {
+    margin-top: .35em;
+    color: #fff;
+    font-size: 1.15em;
+    font-weight: 600;
+}
+
+.editorsChoicePreviewTagline {
+    margin-top: .3em;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.editorsChoicePreviewMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4em;
+    margin-top: .7em;
+    font-size: .82em;
+    font-weight: 600;
+}
+
+.editorsChoicePreviewMeta span {
+    white-space: nowrap;
+}
+
+.editorsChoicePreviewMeta[data-separator="pill"] span {
+    padding: .14em .6em;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 999px;
+    background: rgba(18, 23, 31, .46);
+}
+
+.editorsChoicePreviewMeta[data-separator="dot"] span + span::before,
+.editorsChoicePreviewMeta[data-separator="pipe"] span + span::before {
+    margin-right: .45em;
+    opacity: .6;
+}
+
+.editorsChoicePreviewMeta[data-separator="dot"] span + span::before {
+    content: "\00b7";
+}
+
+.editorsChoicePreviewMeta[data-separator="pipe"] span + span::before {
+    content: "|";
+}
+
+.editorsChoicePreviewMeta[data-separator="none"] {
+    column-gap: .9em;
+}
+
+.editorsChoicePreviewDescription {
+    display: -webkit-box;
+    margin: .75em 0 0;
+    overflow: hidden;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+}
+
+.editorsChoicePreviewActions {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55em;
+}
+
+.editorsChoicePreviewButton {
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    padding: .55em 1.1em;
+    border: 1px solid transparent;
+    border-radius: .2em;
+    color: #fff;
+    background: rgba(255, 255, 255, .16);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.editorsChoicePreviewButton--icon {
+    padding-right: .8em;
+    padding-left: .8em;
+}
+
+.editorsChoicePreviewButton .material-icons {
+    font-size: 1.25em;
+}
+
+.editorsChoicePreviewProgressTrack {
+    position: absolute;
+    right: 0;
+    bottom: -.4em;
+    left: 0;
+    height: .18em;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .24);
+}
+
+.editorsChoicePreviewProgressTrack span {
+    display: block;
+    width: 62%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ec-preview-accent, rgba(255, 255, 255, .92));
+}
+
+.editorsChoicePreviewControls {
+    position: absolute;
+    z-index: 4;
+    top: 7.5em;
+    right: 3.3%;
+    display: flex;
+    gap: .2em;
+}
+
+.editorsChoicePreviewControls span {
+    display: grid;
+    place-items: center;
+    width: 2.5em;
+    height: 2.5em;
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(16, 18, 22, .42);
+}
+
+.editorsChoicePreviewControls[data-style="minimal"] span {
+    background: transparent;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .8));
+}
+
+.editorsChoiceSettingsPreview:not(:hover) .editorsChoicePreviewControls[data-style="hover"] {
+    opacity: 0;
+}
+
+.editorsChoicePreviewIndicator {
+    position: absolute;
+    z-index: 4;
+    bottom: 1.1em;
+    display: flex;
+    align-items: center;
+    gap: .35em;
+    padding: .35em .5em;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 999px;
+    color: #fff;
+    background: rgba(16, 18, 22, .42);
+    font-size: .82em;
+    font-weight: 600;
+}
+
+.editorsChoicePreviewIndicator i {
+    display: block;
+    width: .55em;
+    height: .55em;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .55);
+}
+
+.editorsChoicePreviewIndicator i.is-active {
+    width: 1.95em;
+    background: var(--ec-preview-accent, #fff);
+}
+
+.editorsChoicePreviewIndicator[data-style="bars"] i {
+    width: 1.35em;
+    height: .25em;
+    border-radius: 2px;
+}
+
+.editorsChoicePreviewIndicator[data-style="bars"] i.is-active {
+    width: 2.2em;
+}
+
+.editorsChoicePreviewAutoplay {
+    position: absolute;
+    z-index: 4;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, .18);
+}
+
+.editorsChoicePreviewAutoplay span {
+    display: block;
+    width: 40%;
+    height: 100%;
+    background: var(--ec-preview-accent, rgba(255, 255, 255, .92));
+}
+
+.editorsChoicePreviewFooter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.editorsChoicePreviewFooter .emby-button {
+    margin: 0;
+}
+
+.editorsChoicePreviewFooter .fieldDescription {
+    margin: 0;
+}
+
+.editorsChoiceEasingEditor {
+    display: grid;
+    grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 600px) {
+    .editorsChoiceEasingEditor {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.editorsChoiceEasingGraph {
+    width: 100%;
+    overflow: visible;
+    border: 1px solid var(--ec-line);
+    border-radius: 6px;
+    max-height: 22rem;
+    background: rgba(128, 128, 128, .08);
+    touch-action: none;
+}
+
+.editorsChoiceEasingAxes line {
+    stroke: var(--ec-line);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.editorsChoiceEasingDiagonal {
+    stroke-dasharray: 4 4;
+}
+
+.editorsChoiceEasingAxes text {
+    fill: currentColor;
+    font-size: 10px;
+    opacity: .6;
+}
+
+.editorsChoiceEasingArm {
+    stroke: currentColor;
+    stroke-width: 1;
+    opacity: .55;
+    vector-effect: non-scaling-stroke;
+}
+
+.editorsChoiceEasingCurve {
+    fill: none;
+    stroke: var(--ec-accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.editorsChoiceEasingHandle {
+    fill: #fff;
+    stroke: var(--ec-accent);
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+    cursor: grab;
+}
+
+.editorsChoiceEasingHandle:focus-visible {
+    outline: none;
+    stroke: #f0b429;
+    stroke-width: 4;
+}
+
+.editorsChoiceEasingHandle.is-dragging {
+    cursor: grabbing;
+}
+
+.editorsChoiceEasingFields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .5rem;
+}
+
+.editorsChoiceEasingFields .inputContainer {
+    margin-bottom: .5rem;
+}
+
+.editorsChoiceEasingValue {
+    display: block;
+    margin-bottom: .75rem;
+    opacity: .8;
+}
+
+.editorsChoiceEasingDemo {
+    position: relative;
+    height: 1.5rem;
+    margin: 0 .75rem .75rem;
+    border-bottom: 1px dashed var(--ec-line);
+}
+
+.editorsChoiceEasingDemo span {
+    position: absolute;
+    bottom: -.5rem;
+    left: -.5rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--ec-accent);
+}
+
+.editorsChoiceSaveBar {
+    position: sticky;
+    z-index: 5;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin-top: 2rem;
+    padding: .75rem 0 calc(.75rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--ec-line);
+    background: var(--ec-settings-bg, #101010);
+}
+
+.editorsChoiceSaveStatus {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-right: auto;
+    opacity: .85;
+}
+
+.editorsChoiceSaveStatus::before {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: #52b788;
+}
+
+.editorsChoiceSaveStatus--dirty::before {
+    background: #f0b429;
+}
+
+.editorsChoiceSaveBar .emby-button {
+    width: auto;
+    margin: 0;
+}
+
+.editorsChoiceTransferActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin: 1rem 0 .5rem;
+}
+
+.editorsChoiceTransferActions .emby-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    width: auto;
+    margin: 0;
+}
+
+.editorsChoiceImportResult {
+    margin-top: 1rem;
+    padding: .75rem 1rem;
+    border-left: 4px solid #52b788;
+    border-radius: 4px;
+    background: rgba(82, 183, 136, .12);
+}
+
+.editorsChoiceImportResult--warning {
+    border-left-color: #f0b429;
+    background: rgba(240, 180, 41, .12);
+}
+
+.editorsChoiceImportResult--error {
+    border-left-color: #e05d5d;
+    background: rgba(224, 93, 93, .12);
+}
+
+.editorsChoiceImportResult p {
+    margin: 0;
+}
+
+.editorsChoiceImportResult ul {
+    margin: .5rem 0 0;
+    padding-left: 1.25rem;
+}
+
+@media (max-width: 1099px) {
+    .editorsChoiceSettingsLayout--withPreview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .editorsChoicePreviewPanel {
+        position: static;
+        order: -1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .editorsChoiceSettingsPreview * {
+        transition: none !important;
+    }
+}
+
