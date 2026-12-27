@@ -9,6 +9,22 @@
     "imageUrl": "https://raw.githubusercontent.com/NekoShinobi/jellyfin-editors-choice-plugin/main/logo.png",
     "versions": [
       {
+        "changelog": "Merge pull request #10 from NekoShinobi/agent/dotnet-claude-agent/28e179dccc1a\n\nRun the browser checks in CI",
+        "targetAbi": "12.0.0.0",
+        "version": "2.0.0.55",
+        "sourceUrl": "https://github.com/NekoShinobi/jellyfin-editors-choice-plugin/releases/download/2.0.0.55/EditorsChoicePlugin_2.0.0.55.zip",
+        "checksum": "2078A62127F209DC92F770E4EFF6F82C",
+        "timestamp": "2026-12-27T04:58:46Z"
+      },
+      {
+        "changelog": "Merge pull request #10 from NekoShinobi/agent/dotnet-claude-agent/28e179dccc1a\n\nRun the browser checks in CI",
+        "targetAbi": "10.11.0.0",
+        "version": "1.5.2.55",
+        "sourceUrl": "https://github.com/NekoShinobi/jellyfin-editors-choice-plugin/releases/download/2.0.0.55/EditorsChoicePlugin_1.5.2.55.zip",
+        "checksum": "6004DF231DC9FED25F4BE0D1A8F5E829",
+        "timestamp": "2026-12-27T04:58:46Z"
+      },
+      {
         "changelog": "Merge pull request #9 from NekoShinobi/agent/dotnet-codex-agent/8283e93bab7c\n\nKeep Save and Discard accessible when settings scroll out of view",
         "targetAbi": "12.0.0.0",
         "version": "2.0.0.53",
