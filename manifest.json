@@ -9,6 +9,22 @@
     "imageUrl": "https://raw.githubusercontent.com/NekoShinobi/jellyfin-editors-choice-plugin/main/logo.png",
     "versions": [
       {
+        "changelog": "Merge pull request #5 from NekoShinobi/agent/dotnet-claude-agent/b70b2b786a5a\n\nAdd settings export and import to the configuration page",
+        "targetAbi": "12.0.0.0",
+        "version": "2.0.0.42",
+        "sourceUrl": "https://github.com/NekoShinobi/jellyfin-editors-choice-plugin/releases/download/2.0.0.42/EditorsChoicePlugin_2.0.0.42.zip",
+        "checksum": "9C3944100AA83498BB55EFEE515CE7F4",
+        "timestamp": "2026-12-27T00:50:32Z"
+      },
+      {
+        "changelog": "Merge pull request #5 from NekoShinobi/agent/dotnet-claude-agent/b70b2b786a5a\n\nAdd settings export and import to the configuration page",
+        "targetAbi": "10.11.0.0",
+        "version": "1.5.2.42",
+        "sourceUrl": "https://github.com/NekoShinobi/jellyfin-editors-choice-plugin/releases/download/2.0.0.42/EditorsChoicePlugin_1.5.2.42.zip",
+        "checksum": "A33C1FAACF185444C21C4E36D7EEA733",
+        "timestamp": "2026-12-27T00:50:32Z"
+      },
+      {
         "changelog": "Merge pull request #3 from NekoShinobi/agent/dotnet-claude-agent/1ae04151a6cb\n\nBundle the Splide carousel instead of loading it from jsDelivr",
         "targetAbi": "12.0.0.0",
         "version": "2.0.0.39",
