@@ -452,6 +452,26 @@ async function expectHeight(page, expected) {
         await phone.setViewportSize({ width: 1440, height: 900 });
         await phone.waitForFunction(() => document.querySelector('.editorsChoiceContainer').dataset.ecAlign === 'right');
         await phone.close();
+        // Buttons share one height, follow the description with a gap, and stay inside
+        // the banner at the default height, whatever their size.
+        for (const heroButtonSize of ['small', 'medium', 'large']) {
+            const actions = await home(browser, { enableThemeVideos: false, heroButtonSize, showTrailerButton: true,
+                favourites: [{ ...appearanceItem, overview_html: '<p>' + 'A long description that wraps onto several lines. '.repeat(8) + '</p>' }] });
+            const layout = await actions.evaluate(() => {
+                const slide = document.querySelector('.splide__slide.is-active:not(.splide__slide--clone)');
+                const box = selector => slide.querySelector(selector).getBoundingClientRect();
+                return {
+                    heights: [...slide.querySelectorAll('.editorsChoiceItemActions .emby-button')].map(button => Math.round(button.getBoundingClientRect().height)),
+                    gap: box('.editorsChoiceItemActions').top - box('.editorsChoiceItemOverview').bottom,
+                    overflow: box('.editorsChoiceItemActions').bottom - document.querySelector('.splide__track').getBoundingClientRect().bottom,
+                };
+            });
+            assert.equal(layout.heights.length, 3, heroButtonSize);
+            assert.equal(new Set(layout.heights).size, 1, `${heroButtonSize} buttons share one height: ${layout.heights}`);
+            assert.ok(layout.gap >= 12, `${heroButtonSize} buttons clear the description (${layout.gap}px)`);
+            assert.ok(layout.overflow <= 0.5, `${heroButtonSize} buttons stay inside the banner (${layout.overflow}px)`);
+            await actions.close();
+        }
         console.log('PASS appearance settings: layout, metadata, buttons, indicators, scrim, custom CSS');
 
         const settings = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -803,7 +823,7 @@ async function expectHeight(page, expected) {
         assert.equal(await settings.locator('#TransitionDurationMs').inputValue(), '1200');
         assert.equal(await settings.locator('#TransitionEasing').inputValue(), 'gentle');
         assert.equal(await settings.locator('#TransitionEasingValue').textContent(), 'cubic-bezier(0.4, 0, 0.2, 1)');
-        assert.equal(await settings.locator('#HeroIndicatorStyle').inputValue(), 'bars');
+        assert.equal(await settings.locator('#HeroIndicatorStyle').inputValue(), 'progress');
         // A second preset replaces every appearance field, not only the ones it changes.
         await openTab('layout');
         await settings.selectOption('#LookPreset', 'minimal');

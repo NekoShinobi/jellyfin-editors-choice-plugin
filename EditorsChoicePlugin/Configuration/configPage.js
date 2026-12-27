@@ -208,7 +208,7 @@ const lookPresets = {
     },
     cinematic: {
         label: "Cinematic",
-        description: "A tall, film-like banner: the title sits low on the left over a bottom fade, with no poster, taglines, a trailer button, and slow fade-and-zoom transitions.",
+        description: "A tall, film-like banner: the title sits low on the left over a bottom fade, with no poster, taglines, a trailer button, slow fade-and-zoom transitions, and a thin progress line.",
         values: {
             BannerHeightMode: "viewport",
             BannerViewportHeight: 85,
@@ -234,8 +234,7 @@ const lookPresets = {
             TransitionDurationMs: 1200,
             TransitionEasing: "gentle",
             HeroArrowStyle: "hover",
-            HeroIndicatorStyle: "bars",
-            HeroIndicatorPosition: "left",
+            HeroIndicatorStyle: "progress",
         },
     },
     minimal: {
