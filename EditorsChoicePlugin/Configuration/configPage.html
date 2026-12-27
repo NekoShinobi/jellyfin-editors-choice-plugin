@@ -233,6 +233,11 @@
                 --ec-muted: rgba(128, 128, 128, .95);
             }
 
+            /* Hidden only while a translation loads, so the page does not change language in view. */
+            .editorsChoiceConfigurationForm.editorsChoiceLocalizing {
+                visibility: hidden;
+            }
+
             /* Several preview and layout elements set display; keep hidden ones hidden. */
             .editorsChoiceConfigurationPage [hidden] {
                 display: none !important;

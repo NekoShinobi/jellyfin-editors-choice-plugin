@@ -21,6 +21,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Configuration\configPage.html" />
     <EmbeddedResource Include="Configuration\configPage.js" />
+    <EmbeddedResource Include="Configuration\Strings\*.json" />
     <EmbeddedResource Include="Api\client.js" />
   </ItemGroup>
 

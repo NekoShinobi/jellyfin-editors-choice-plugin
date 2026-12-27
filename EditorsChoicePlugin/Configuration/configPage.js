@@ -42,15 +42,105 @@ async function parseFetchResponse(response) {
     return response && typeof response.json === "function" ? response.json() : response;
 }
 
+/* ===== Translations ===== */
+
+// The page is written in English, and each translation table maps the English text
+// to its translation. Anything a table lacks stays in English. Tables are embedded
+// as Configuration/Strings/<language>.json and served as plugin pages.
+const translatedLanguages = new Set(["de", "es", "fr", "it", "ja", "pt", "ru", "zh"]);
+const loadedStrings = new Map();
+const stringsTimeoutMs = 5000;
+let strings = {};
+
+// Jellyfin sets the page language to the user's display language, as the banner reads it.
+function pageLanguage() {
+    return (document.documentElement.lang || navigator.language || "en").slice(0, 2).toLowerCase();
+}
+
+// Replaces each %s with the next argument, e.g. t("Move %s up", label).
+function t(text, ...args) {
+    const translated = Object.hasOwn(strings, text) ? strings[text] : text;
+    let index = 0;
+    return translated.replace(/%s/g, () => String(args[index++] ?? ""));
+}
+
+// Marks English text that is stored now and passed through t() where it is shown.
+function translatable(text) {
+    return text;
+}
+
+async function fetchStrings(ApiClient, language) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Timed out")), stringsTimeoutMs);
+    });
+    try {
+        const response = await Promise.race([
+            ApiClient.fetch({
+                type: "GET",
+                dataType: "json",
+                url: ApiClient.getUrl("web/ConfigurationPage", { name: `EditorsChoice.Strings.${language}.json` }),
+            }),
+            timeout,
+        ]);
+        const table = await parseFetchResponse(response);
+        return table && typeof table === "object" ? table : {};
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+const localizedAttributes = ["placeholder", "aria-label", "title"];
+
+// Translates the page's own text: text nodes and the attributes people read or hear.
+// Runs once, before any library or configuration values are written into the page.
+function localizeTree(root) {
+    const lookup = (text) => {
+        const key = text.replace(/\s+/g, " ").trim();
+        return key && Object.hasOwn(strings, key) ? text.replace(text.trim(), () => strings[key]) : null;
+    };
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.parentElement?.closest("style, script, code, textarea")) continue;
+        const translated = lookup(node.nodeValue);
+        if (translated !== null) node.nodeValue = translated;
+    }
+    for (const element of root.querySelectorAll(localizedAttributes.map((name) => `[${name}]`).join(", "))) {
+        for (const name of localizedAttributes) {
+            const translated = element.hasAttribute(name) ? lookup(element.getAttribute(name)) : null;
+            if (translated !== null) element.setAttribute(name, translated);
+        }
+    }
+}
+
+function formatDurationUnit(value, unit, fallbackSuffix) {
+    try {
+        return new Intl.NumberFormat(pageLanguage(), { style: "unit", unit, unitDisplay: "narrow" }).format(value);
+    } catch {
+        return value + fallbackSuffix;
+    }
+}
+
+// Matches the banner's runtime format.
+function formatRuntime(totalMinutes) {
+    if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) return "";
+    const minutes = Math.round(totalMinutes);
+    const hours = Math.floor(minutes / 60);
+    const remainder = minutes % 60;
+    if (!hours) return formatDurationUnit(minutes, "minute", "m");
+    const hourText = formatDurationUnit(hours, "hour", "h");
+    return remainder ? hourText + " " + formatDurationUnit(remainder, "minute", "m") : hourText;
+}
+
 const metadataFieldLabels = {
-    type: "Media type",
-    rating: "Community rating",
-    critic: "Critic rating",
-    year: "Year",
-    runtime: "Runtime or episode count",
-    official: "Parental rating",
-    genres: "Genres",
-    ends: "End time",
+    type: translatable("Media type"),
+    rating: translatable("Community rating"),
+    critic: translatable("Critic rating"),
+    year: translatable("Year"),
+    runtime: translatable("Runtime or episode count"),
+    official: translatable("Parental rating"),
+    genres: translatable("Genres"),
+    ends: translatable("End time"),
 };
 const defaultMetadataFields = ["type", "rating", "year", "runtime", "official"];
 
@@ -92,50 +182,53 @@ function textLogo(text) {
 }
 
 // Used when the library has no titles with backdrops (or before they load).
-const fallbackPreviewItems = [
-    {
-        name: "Salt & Signal",
-        tagline: "Every lighthouse keeps a secret.",
-        type: "Movie",
-        rating: 7.8,
-        critic: 82,
-        year: 2024,
-        runtimeMinutes: 131,
-        official: "PG-13",
-        genres: ["Drama", "Mystery", "Thriller"],
-        description: "When the keeper of a remote northern lighthouse vanishes during a winter storm, his estranged daughter returns to the island and finds the station still transmitting a signal no one can trace.",
-        scene: "radial-gradient(circle at 68% 44%, #ffd89a 0 2.5%, #f39a4e 6%, rgba(240,120,70,.35) 16%, transparent 30%), linear-gradient(180deg, #16223a 0%, #3b3552 26%, #b05a4c 44%, #f0a15b 50%, #1b3b46 50.6%, #10262f 70%, #081419 100%)",
-        logoUrl: textLogo("Salt & Signal"),
-    },
-    {
-        name: "Low Orbit",
-        tagline: "Six crew. One window home.",
-        type: "Series",
-        rating: 8.4,
-        critic: 91,
-        year: 2025,
-        episodes: 10,
-        official: "TV-14",
-        genres: ["Science Fiction", "Drama"],
-        description: "A maintenance crew aboard an ageing research station has ninety days to keep it in orbit after the agency that built it quietly stops answering their calls.",
-        scene: "radial-gradient(circle at 76% 72%, #9cc6ff 0 16%, #3a67c4 22%, #1b2f66 25%, transparent 25.4%), radial-gradient(circle at 20% 20%, #fff 0 .15%, transparent .4%), radial-gradient(circle at 42% 12%, #fff 0 .12%, transparent .35%), linear-gradient(160deg, #04060d 0%, #0b1330 60%, #1a2448 100%)",
-        logoUrl: textLogo("Low Orbit"),
-        resume: { label: "Resume S1 E4 · 23m left", percent: 62, remainingMinutes: 23 },
-    },
-];
+// Built when shown so the sample text follows the page language.
+function fallbackPreviewItems() {
+    return [
+        {
+            name: "Salt & Signal",
+            tagline: t("Every lighthouse keeps a secret."),
+            type: "Movie",
+            rating: 7.8,
+            critic: 82,
+            year: 2024,
+            runtimeMinutes: 131,
+            official: "PG-13",
+            genres: [t("Drama"), t("Mystery"), t("Thriller")],
+            description: t("When the keeper of a remote northern lighthouse vanishes during a winter storm, his estranged daughter returns to the island and finds the station still transmitting a signal no one can trace."),
+            scene: "radial-gradient(circle at 68% 44%, #ffd89a 0 2.5%, #f39a4e 6%, rgba(240,120,70,.35) 16%, transparent 30%), linear-gradient(180deg, #16223a 0%, #3b3552 26%, #b05a4c 44%, #f0a15b 50%, #1b3b46 50.6%, #10262f 70%, #081419 100%)",
+            logoUrl: textLogo("Salt & Signal"),
+        },
+        {
+            name: "Low Orbit",
+            tagline: t("Six crew. One window home."),
+            type: "Series",
+            rating: 8.4,
+            critic: 91,
+            year: 2025,
+            episodes: 10,
+            official: "TV-14",
+            genres: [t("Science Fiction"), t("Drama")],
+            description: t("A maintenance crew aboard an ageing research station has ninety days to keep it in orbit after the agency that built it quietly stops answering their calls."),
+            scene: "radial-gradient(circle at 76% 72%, #9cc6ff 0 16%, #3a67c4 22%, #1b2f66 25%, transparent 25.4%), radial-gradient(circle at 20% 20%, #fff 0 .15%, transparent .4%), radial-gradient(circle at 42% 12%, #fff 0 .12%, transparent .35%), linear-gradient(160deg, #04060d 0%, #0b1330 60%, #1a2448 100%)",
+            logoUrl: textLogo("Low Orbit"),
+            resume: { season: 1, episode: 4, percent: 62, remainingMinutes: 23 },
+        },
+    ];
+}
 
 // Cubic Bézier control points [x1, y1, x2, y2]. Keep in sync with BannerSettings.EasingPresets.
 const easingPresets = {
-    smooth: ["Smooth (default)", [0.22, 1, 0.36, 1]],
-    ease: ["Ease", [0.25, 0.1, 0.25, 1]],
-    "ease-in": ["Ease in", [0.42, 0, 1, 1]],
-    "ease-out": ["Ease out", [0, 0, 0.58, 1]],
-    "ease-in-out": ["Ease in and out", [0.42, 0, 0.58, 1]],
-    linear: ["Linear", [0, 0, 1, 1]],
-    gentle: ["Gentle", [0.4, 0, 0.2, 1]],
-    dramatic: ["Dramatic", [0.7, 0, 0.3, 1]],
-    overshoot: ["Overshoot", [0.34, 1.56, 0.64, 1]],
-    anticipate: ["Anticipate (pulls back first)", [0.36, 0, 0.66, -0.56]],
+    smooth: [translatable("Smooth (default)"), [0.22, 1, 0.36, 1]],
+    ease: [translatable("Ease"), [0.25, 0.1, 0.25, 1]],
+    "ease-in": [translatable("Ease in"), [0.42, 0, 1, 1]],
+    "ease-out": [translatable("Ease out"), [0, 0, 0.58, 1]],
+    "ease-in-out": [translatable("Ease in and out"), [0.42, 0, 0.58, 1]],
+    linear: [translatable("Linear"), [0, 0, 1, 1]],
+    gentle: [translatable("Gentle"), [0.4, 0, 0.2, 1]],
+    dramatic: [translatable("Dramatic"), [0.7, 0, 0.3, 1]],
+    overshoot: [translatable("Overshoot"), [0.34, 1.56, 0.64, 1]],
+    anticipate: [translatable("Anticipate (pulls back first)"), [0.36, 0, 0.66, -0.56]],
 };
 const easingFields = ["TransitionEasingX1", "TransitionEasingY1", "TransitionEasingX2", "TransitionEasingY2"];
 // Matches the CSS rule for x and BannerSettings' limits for y.
@@ -168,7 +261,7 @@ export default function (view) {
         baseline: new Map(),
         previewDevice: "desktop",
         previewIndex: 0,
-        previewItems: fallbackPreviewItems,
+        previewItems: null,
         rendered: {
             collections: false,
             libraries: false,
@@ -250,52 +343,75 @@ export default function (view) {
     let previewAnimation;
     let easingDemo;
     const fonts = {
-        default: ["Jellyfin default", "inherit"],
-        system: ["System UI", "system-ui, sans-serif"],
+        default: [translatable("Jellyfin default"), "inherit"],
+        system: [translatable("System UI"), "system-ui, sans-serif"],
         noto: ["Noto Sans", '"Noto Sans", sans-serif'],
         arial: ["Arial", "Arial, Helvetica, sans-serif"],
         verdana: ["Verdana", "Verdana, Geneva, sans-serif"],
         trebuchet: ["Trebuchet MS", '"Trebuchet MS", sans-serif'],
         georgia: ["Georgia", "Georgia, serif"],
-        serif: ["Classic serif", '"Times New Roman", Times, serif'],
-        mono: ["Monospace", "ui-monospace, Consolas, monospace"],
+        serif: [translatable("Classic serif"), '"Times New Roman", Times, serif'],
+        mono: [translatable("Monospace"), "ui-monospace, Consolas, monospace"],
     };
     const fontFields = ["TitleFont", "MetadataFont", "DescriptionFont", "ButtonFont"];
     const openingSlidePresets = {
         welcome: {
-            eyebrow: "Welcome",
-            title: "Welcome to our media library",
-            body: "Browse the latest additions, continue watching, or explore something new.",
-            primaryText: "Browse library",
+            eyebrow: translatable("Welcome"),
+            title: translatable("Welcome to our media library"),
+            body: translatable("Browse the latest additions, continue watching, or explore something new."),
+            primaryText: translatable("Browse library"),
             primaryUrl: "#/home.html",
             secondaryText: "",
             secondaryUrl: "",
         },
         help: {
-            eyebrow: "Getting started",
-            title: "Need help getting started?",
-            body: "Choose something to watch, press Play, or open the guide for help with devices and playback.",
-            primaryText: "Getting started",
+            eyebrow: translatable("Getting started"),
+            title: translatable("Need help getting started?"),
+            body: translatable("Choose something to watch, press Play, or open the guide for help with devices and playback."),
+            primaryText: translatable("Getting started"),
             primaryUrl: "",
             secondaryText: "",
             secondaryUrl: "",
         },
         announcement: {
-            eyebrow: "Announcement",
-            title: "Something new is waiting",
-            body: "Take a look at the latest additions and this week's featured picks.",
-            primaryText: "Explore the library",
+            eyebrow: translatable("Announcement"),
+            title: translatable("Something new is waiting"),
+            body: translatable("Take a look at the latest additions and this week's featured picks."),
+            primaryText: translatable("Explore the library"),
             primaryUrl: "#/home.html",
             secondaryText: "",
             secondaryUrl: "",
         },
     };
     for (const id of fontFields) {
-        field(id).replaceChildren(...Object.entries(fonts).map(([key, [label]]) => new Option(label, key)));
+        field(id).replaceChildren(...Object.entries(fonts).map(([key, [label]]) => new Option(t(label), key)));
     }
     field("TransitionEasing").replaceChildren(
-        ...Object.entries(easingPresets).map(([key, [label]]) => new Option(label, key)),
-        new Option("Custom", "custom"));
+        ...Object.entries(easingPresets).map(([key, [label]]) => new Option(t(label), key)),
+        new Option(t("Custom"), "custom"));
+
+    // Cached tables apply at once. Otherwise the form stays hidden until its strings
+    // arrive (or fail to, leaving English) so it does not switch language in view.
+    const language = pageLanguage();
+    let localization = Promise.resolve();
+    if (!translatedLanguages.has(language)) {
+        strings = {};
+    } else if (loadedStrings.has(language)) {
+        strings = loadedStrings.get(language);
+        localizeTree(view);
+    } else {
+        strings = {};
+        form.classList.add("editorsChoiceLocalizing");
+        localization = fetchStrings(ApiClient, language)
+            .then((table) => {
+                loadedStrings.set(language, table);
+                strings = table;
+            }, (error) => console.warn(`Editor's Choice: ${language} settings translations unavailable; using English.`, error))
+            .then(() => {
+                localizeTree(view);
+                form.classList.remove("editorsChoiceLocalizing");
+            });
+    }
 
     function showError(message, error) {
         console.error(message, error);
@@ -489,11 +605,11 @@ export default function (view) {
         for (const tab of tabs) {
             const dirty = dirtyTabs.has(tab.dataset.tab);
             tab.classList.toggle("editorsChoiceTab--dirty", dirty);
-            tab.querySelector(".editorsChoiceTabStatus").textContent = dirty ? " (unsaved changes)" : "";
+            tab.querySelector(".editorsChoiceTabStatus").textContent = dirty ? ` ${t("(unsaved changes)")}` : "";
             if (dirty) names.push(tab.firstChild.textContent.trim());
         }
         const status = field("EditorsChoiceSaveStatus");
-        status.textContent = names.length ? `Unsaved changes in ${names.join(", ")}` : "All changes saved";
+        status.textContent = names.length ? t("Unsaved changes in %s", names.join(t(", "))) : t("All changes saved");
         status.classList.toggle("editorsChoiceSaveStatus--dirty", names.length > 0);
         field("EditorsChoiceDiscard").disabled = names.length === 0;
     }
@@ -511,7 +627,7 @@ export default function (view) {
         syncMetadataOrder();
         validateCustomCss();
         updateConditionalVisibility();
-        loadModeData(getSelectedMode()).catch((error) => showError("The data for this Editor's Choice mode could not be loaded.", error));
+        loadModeData(getSelectedMode()).catch((error) => showError(t("The data for this Editor's Choice mode could not be loaded."), error));
     }
 
     /* ===== Metadata fields ===== */
@@ -520,9 +636,9 @@ export default function (view) {
         const chosen = normalizeMetadataFields(selected);
         const order = [...chosen, ...Object.keys(metadataFieldLabels).filter((key) => !chosen.includes(key))];
         field("HeroMetadataFieldList").innerHTML = order.map((key) => {
-            const label = metadataFieldLabels[key];
+            const label = t(metadataFieldLabels[key]);
             const checked = chosen.includes(key) ? " checked" : "";
-            return `<li data-metadata-field="${key}"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HeroMetadataField-${key}"${checked}><span class="checkboxLabel">${escapeHtml(label)}</span></label><button type="button" is="paper-icon-button-light" class="paper-icon-button-light" data-move="-1" aria-label="Move ${escapeHtml(label)} up"><span class="material-icons arrow_upward" aria-hidden="true"></span></button><button type="button" is="paper-icon-button-light" class="paper-icon-button-light" data-move="1" aria-label="Move ${escapeHtml(label)} down"><span class="material-icons arrow_downward" aria-hidden="true"></span></button></li>`;
+            return `<li data-metadata-field="${key}"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HeroMetadataField-${key}"${checked}><span class="checkboxLabel">${escapeHtml(label)}</span></label><button type="button" is="paper-icon-button-light" class="paper-icon-button-light" data-move="-1" aria-label="${escapeHtml(t("Move %s up", label))}"><span class="material-icons arrow_upward" aria-hidden="true"></span></button><button type="button" is="paper-icon-button-light" class="paper-icon-button-light" data-move="1" aria-label="${escapeHtml(t("Move %s down", label))}"><span class="material-icons arrow_downward" aria-hidden="true"></span></button></li>`;
         }).join("");
         syncMetadataOrder();
     }
@@ -569,7 +685,7 @@ export default function (view) {
         const input = field("HeroCustomCss");
         input.setCustomValidity(customCssIsBalanced(input.value)
             ? ""
-            : "Check the braces: every { needs a matching } and comments and quotes must be closed.");
+            : t("Check the braces: every { needs a matching } and comments and quotes must be closed."));
     }
 
     /* ===== Animation curve ===== */
@@ -612,7 +728,7 @@ export default function (view) {
             const circle = svg.querySelector(`[data-handle="${handle}"]`);
             circle.setAttribute("cx", cx);
             circle.setAttribute("cy", cy);
-            circle.setAttribute("aria-valuetext", `time ${x}, progress ${y}`);
+            circle.setAttribute("aria-valuetext", `${t("time %s", x)}, ${t("progress %s", y)}`);
         }
         field("TransitionEasingValue").textContent = easingCss();
     }
@@ -767,27 +883,20 @@ export default function (view) {
         return `linear-gradient(${alignment === "right" ? 225 : 135}deg, ${color(0.95)} 0%, ${color(0.85)} 15%, ${color(0.55)} 30%, ${color(0.25)} 50%, ${color(0.08)} 65%, ${clear} 80%)`;
     }
 
-    function formatRuntime(minutes) {
-        if (!Number.isFinite(minutes) || minutes <= 0) return "";
-        const hours = Math.floor(minutes / 60);
-        const remainder = Math.round(minutes % 60);
-        if (!hours) return `${remainder}m`;
-        return remainder ? `${hours}h ${remainder}m` : `${hours}h`;
-    }
-
     function previewMetadata(item) {
         const endMinutes = item.resume?.remainingMinutes || (item.type === "Movie" ? item.runtimeMinutes : 0);
         const values = {
-            type: item.type ? escapeHtml(item.type) : "",
+            // Labels the types the banner translates; other types show as Jellyfin names them.
+            type: escapeHtml(item.type === "Movie" ? t("Movie") : item.type === "Series" ? t("Series") : item.type || ""),
             rating: item.rating > 0 ? `<span class="material-icons star" aria-hidden="true" style="color:#f2b01e;font-size:1em;margin-right:.25em"></span>${Number(item.rating).toFixed(1)}` : "",
             critic: item.critic > 0 ? `<span class="material-icons thumb_up" aria-hidden="true" style="font-size:1em;margin-right:.25em"></span>${Math.round(item.critic)}%` : "",
             year: item.year ? String(item.year) : "",
             runtime: item.type === "Movie" ? formatRuntime(item.runtimeMinutes)
-                : item.episodes ? `${item.episodes} episodes` : "",
+                : item.episodes ? `${item.episodes} ${t("episodes")}` : "",
             official: item.official ? escapeHtml(item.official) : "",
             genres: item.genres?.length ? escapeHtml(item.genres.slice(0, boundedNumber("HeroMaxGenres", 2, 1, 5, true)).join(", ")) : "",
             ends: endMinutes > 0
-                ? "Ends at " + new Date(Date.now() + endMinutes * 60000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+                ? t("Ends at") + " " + new Date(Date.now() + endMinutes * 60000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
                 : "",
         };
         return selectedMetadataFields().map((key) => values[key]).filter(Boolean);
@@ -817,10 +926,11 @@ export default function (view) {
 
         const openingType = state.activeTab === "opening" ? field("OpeningSlideType").value : "none";
         const message = openingType === "message";
-        const sample = state.previewItems[state.previewIndex % state.previewItems.length];
+        const previewItems = state.previewItems || fallbackPreviewItems();
+        const sample = previewItems[state.previewIndex % previewItems.length];
         const selectedTitle = field("OpeningSlideMediaId").selectedOptions[0]?.textContent;
         const item = openingType === "media" && field("OpeningSlideMediaId").value
-            ? { ...sample, name: selectedTitle, logoUrl: "", tagline: "", description: "Artwork and details come from Jellyfin." }
+            ? { ...sample, name: selectedTitle, logoUrl: "", tagline: "", description: t("Artwork and details come from Jellyfin.") }
             : sample;
 
         // Layout
@@ -916,7 +1026,7 @@ export default function (view) {
         logo.style.objectPosition = { center: "center", right: "right center" }[alignment] || "left center";
         const title = part("Title");
         title.hidden = showLogo;
-        title.textContent = message ? field("OpeningSlideTitle").value || "Your headline" : item.name;
+        title.textContent = message ? field("OpeningSlideTitle").value || t("Your headline") : item.name;
         title.style.fontSize = `${1.8 * titleScale}em`;
         title.style.height = `${(mobile ? 3.75 : 5) / 1.8}em`;
         title.style.justifyContent = { center: "center", right: "flex-end" }[alignment] || "";
@@ -937,7 +1047,7 @@ export default function (view) {
 
         // Metadata and description
         const meta = part("Meta");
-        const metadata = message ? [escapeHtml(field("OpeningSlideEyebrow").value || "Welcome")] : previewMetadata(item);
+        const metadata = message ? [escapeHtml(field("OpeningSlideEyebrow").value || t("Welcome"))] : previewMetadata(item);
         meta.dataset.separator = message ? "pill" : field("HeroMetadataSeparator").value;
         meta.innerHTML = metadata.map((value) => `<span>${value}</span>`).join("");
         meta.hidden = !metadata.length;
@@ -948,7 +1058,7 @@ export default function (view) {
         meta.style.color = textColor;
         const description = part("Description");
         const lines = boundedNumber("HeroOverviewMaxLines", 4, 1, 8, true);
-        description.textContent = message ? field("OpeningSlideBody").value || "Your message" : item.description;
+        description.textContent = message ? field("OpeningSlideBody").value || t("Your message") : item.description;
         description.hidden = !message && (!field("ShowDesc").checked || (mobile && field("MobileHideDescription").checked) || !item.description);
         description.style.webkitLineClamp = String(lines);
         description.style.maxHeight = `${1.45 * lines}em`;
@@ -989,13 +1099,15 @@ export default function (view) {
         } else {
             if (field("ShowPlayButton").checked) {
                 const resume = item.resume;
-                const label = resume ? resume.label : field("PlayButtonText").value || "Watch Now";
+                const label = resume
+                    ? `${t("Resume")} S${resume.season} E${resume.episode} · ${formatRuntime(resume.remainingMinutes)} ${t("left")}`
+                    : field("PlayButtonText").value || t("Watch Now");
                 const progress = resume && field("ShowResumeProgress").checked
                     ? `<span class="editorsChoicePreviewProgressTrack"><span style="width:${resume.percent}%"></span></span>` : "";
                 actions += `<span style="position:relative">${previewButton(label, "play_arrow", primaryStyle)}${progress}</span>`;
             }
-            if (field("ShowTrailerButton").checked) actions += previewButton("Trailer", "movie", secondaryStyle);
-            if (field("ShowInfoButton").checked) actions += previewButton("More information", "info", secondaryStyle, true);
+            if (field("ShowTrailerButton").checked) actions += previewButton(t("Trailer"), "movie", secondaryStyle);
+            if (field("ShowInfoButton").checked) actions += previewButton(t("More information"), "info", secondaryStyle, true);
         }
         const actionBar = part("Actions");
         actionBar.innerHTML = actions;
@@ -1043,7 +1155,12 @@ export default function (view) {
         part("Autoplay").hidden = indicator !== "progress";
 
         const effect = field("TransitionEffectSelect");
-        field("BannerPreviewSummary").textContent = `${mobile ? "Mobile" : "Desktop"} · ${Math.round(height)}px${["viewport", "fullscreen"].includes(mode) ? " on this example screen" : ""} · ${effect.selectedOptions[0]?.textContent || "Slide"}`;
+        const pixels = Math.round(height);
+        field("BannerPreviewSummary").textContent = [
+            mobile ? t("Mobile") : t("Desktop"),
+            ["viewport", "fullscreen"].includes(mode) ? t("%spx on this example screen", pixels) : `${pixels}px`,
+            effect.selectedOptions[0]?.textContent || t("Slide (default)"),
+        ].join(" · ");
     }
 
     function previewTransition() {
@@ -1104,7 +1221,7 @@ export default function (view) {
                 posterUrl: image(item, "Primary", item.ImageTags?.Primary, 400),
                 logoUrl: image(item, "Logo", item.ImageTags?.Logo, 600),
             }));
-            field("BannerPreviewSource").textContent = "Uses titles from your library. Artwork cropping and header size depend on the device. Changes apply to the home page after saving and refreshing.";
+            field("BannerPreviewSource").textContent = t("Uses titles from your library. Artwork cropping and header size depend on the device. Changes apply to the home page after saving and refreshing.");
             updatePreview();
         } catch (error) {
             console.debug("Editor's Choice: preview titles unavailable; using built-in artwork.", error);
@@ -1127,9 +1244,9 @@ export default function (view) {
 
     function restoreMediaOption(selectId, id, name) {
         const select = field(selectId);
-        select.replaceChildren(new Option("Choose a title", ""));
+        select.replaceChildren(new Option(t("Choose a title"), ""));
         if (id) {
-            select.add(new Option(name || "Previously selected title", id));
+            select.add(new Option(name || t("Previously selected title"), id));
             select.value = id;
         }
     }
@@ -1137,7 +1254,7 @@ export default function (view) {
     async function searchOpeningMedia(searchId, selectId, buttonId) {
         const query = field(searchId).value.trim();
         if (query.length < 2) {
-            Dashboard.alert("Enter at least two characters to search.");
+            Dashboard.alert(t("Enter at least two characters to search."));
             return;
         }
 
@@ -1155,7 +1272,7 @@ export default function (view) {
             });
             const items = Array.isArray(response?.Items) ? response.Items : [];
             const select = field(selectId);
-            select.replaceChildren(new Option(items.length ? "Choose a title" : "No matching titles", ""));
+            select.replaceChildren(new Option(items.length ? t("Choose a title") : t("No matching titles"), ""));
             for (const item of items) {
                 const year = item.ProductionYear ? ` (${item.ProductionYear})` : "";
                 select.add(new Option(`${item.Name}${year}`, item.Id));
@@ -1164,7 +1281,7 @@ export default function (view) {
             updatePreview();
             refreshDirtyState();
         } catch (error) {
-            showError("The media search could not be completed.", error);
+            showError(t("The media search could not be completed."), error);
         } finally {
             button.disabled = false;
         }
@@ -1213,7 +1330,7 @@ export default function (view) {
         if (state.rendered.users) return;
 
         const users = await getUsers();
-        const options = [new Option("None", "none")];
+        const options = [new Option(t("None"), "none")];
         for (const user of users) {
             if (!user.Policy?.IsDisabled) {
                 options.push(new Option(user.Name, user.Id));
@@ -1264,7 +1381,7 @@ export default function (view) {
         }
 
         const select = field("MaximumParentRating");
-        const options = [new Option("User profile", "-2")];
+        const options = [new Option(t("User profile"), "-2")];
         for (const rating of groupedRatings.values()) {
             options.push(new Option(rating.Name, rating.Value));
         }
@@ -1326,7 +1443,7 @@ export default function (view) {
         field("BannerHeightSelect").value = config.BannerHeight;
         // Preserve non-standard heights from older hand-edited configurations.
         if (!field("BannerHeightSelect").value) {
-            field("BannerHeightSelect").add(new Option(`Existing (${config.BannerHeight}px)`, String(config.BannerHeight)));
+            field("BannerHeightSelect").add(new Option(t("Existing (%spx)", config.BannerHeight), String(config.BannerHeight)));
             field("BannerHeightSelect").value = config.BannerHeight;
         }
         field("BannerHeightMode").value = ["pixels", "viewport", "fullscreen"].includes(config.BannerHeightMode) ? config.BannerHeightMode : "preset";
@@ -1498,6 +1615,8 @@ export default function (view) {
         try {
             const configRequest = ApiClient.getPluginConfiguration(pluginId);
             const ratingsRequest = getParentalRatings();
+            // Translate the page before configuration and library names are written into it.
+            await localization;
             state.config = await configRequest;
             applyConfig(state.config);
             await Promise.all([
@@ -1508,7 +1627,7 @@ export default function (view) {
             captureBaseline(true);
             loadPreviewItems();
         } catch (error) {
-            showError("The Editor's Choice settings could not be loaded.", error);
+            showError(t("The Editor's Choice settings could not be loaded."), error);
         } finally {
             state.loading = false;
             Dashboard.hideLoadingMsg();
@@ -1521,7 +1640,7 @@ export default function (view) {
         try {
             await loadModeData(getSelectedMode());
         } catch (error) {
-            showError("The data for this Editor's Choice mode could not be loaded.", error);
+            showError(t("The data for this Editor's Choice mode could not be loaded."), error);
         } finally {
             Dashboard.hideLoadingMsg();
         }
@@ -1531,7 +1650,7 @@ export default function (view) {
         event.preventDefault();
         if (getSelectedMode() === "MIXED" && !mixedCountFields.some(mixedCount)) {
             selectTab("content");
-            Dashboard.alert("Mixed mode needs at least one source with one or more titles.");
+            Dashboard.alert(t("Mixed mode needs at least one source with one or more titles."));
             return;
         }
         Dashboard.showLoadingMsg();
@@ -1543,7 +1662,7 @@ export default function (view) {
             captureBaseline(true);
         } catch (error) {
             Dashboard.hideLoadingMsg();
-            showError("The Editor's Choice settings could not be saved.", error);
+            showError(t("The Editor's Choice settings could not be saved."), error);
         }
     }
 
@@ -1584,10 +1703,11 @@ export default function (view) {
     field("OpeningSlidePreset").addEventListener("change", () => {
         const preset = openingSlidePresets[field("OpeningSlidePreset").value];
         if (!preset) return;
-        field("OpeningSlideEyebrow").value = preset.eyebrow;
-        field("OpeningSlideTitle").value = preset.title;
-        field("OpeningSlideBody").value = preset.body;
-        field("OpeningSlidePrimaryButtonText").value = preset.primaryText;
+        // Templates are written in the administrator's language; every value stays editable.
+        field("OpeningSlideEyebrow").value = t(preset.eyebrow);
+        field("OpeningSlideTitle").value = t(preset.title);
+        field("OpeningSlideBody").value = t(preset.body);
+        field("OpeningSlidePrimaryButtonText").value = t(preset.primaryText);
         field("OpeningSlidePrimaryButtonUrl").value = preset.primaryUrl;
         field("OpeningSlideSecondaryButtonText").value = preset.secondaryText;
         field("OpeningSlideSecondaryButtonUrl").value = preset.secondaryUrl;
