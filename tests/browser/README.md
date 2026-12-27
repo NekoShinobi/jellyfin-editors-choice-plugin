@@ -26,6 +26,11 @@ NODE_PATH=/tmp/editors-choice-browser-tests/node_modules node tests/browser/sett
 NODE_PATH=/tmp/editors-choice-browser-tests/node_modules node tests/browser/settings-translations.cjs
 ```
 
+The `Browser checks` job in `.github/workflows/build.yml` runs all four scripts
+headless on every push and pull request, and a release waits for it to pass. If a
+check fails, the job uploads the screenshots as the `browser-screenshots` artifact.
+Keep the package versions there in step with the command above.
+
 On a minimal Linux host, install the browser's OS libraries using Playwright's
 documented setup. `BROWSER_EXECUTABLE` can point to an existing Chromium binary.
 Set `BANNER_SCREENSHOT_DIR` to save the Hero banner and settings preview images,

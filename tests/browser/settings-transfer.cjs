@@ -52,6 +52,8 @@ async function settingsPage(browser, config) {
 }
 
 async function importFile(page, name, contents) {
+    // The previous result stays on screen, so hide it to wait for this import's result.
+    await page.locator('#EditorsChoiceImportResult').evaluate(el => { el.hidden = true; });
     const chooser = page.waitForEvent('filechooser');
     await page.click('#EditorsChoiceImport');
     await (await chooser).setFiles({ name, mimeType: 'application/json', buffer: Buffer.from(contents) });

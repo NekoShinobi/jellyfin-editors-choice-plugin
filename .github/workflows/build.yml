@@ -108,10 +108,64 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  browser:
+    name: Browser checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      # Kept outside the source tree and pinned to match tests/browser/README.md.
+      # --with-deps installs the OS libraries and fonts Chromium needs on the runner.
+      - name: Install Playwright and Chromium
+        id: install
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/browser-tests" --no-audit --no-fund \
+            playwright@1.63.0 @splidejs/splide@4.1.4 jquery@4.0.0
+          "$RUNNER_TEMP/browser-tests/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          echo "NODE_PATH=$RUNNER_TEMP/browser-tests/node_modules" >> "$GITHUB_ENV"
+          echo "BANNER_SCREENSHOT_DIR=$RUNNER_TEMP/browser-screenshots" >> "$GITHUB_ENV"
+
+      # Each check runs even if an earlier one failed, so one run reports them all.
+      - name: Presentation
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tests/browser/presentation.cjs
+
+      - name: Features
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tests/browser/features.cjs
+
+      - name: Settings import and export
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tests/browser/settings-transfer.cjs
+
+      - name: Settings translations
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node tests/browser/settings-translations.cjs
+
+      - name: Upload screenshots
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-screenshots
+          path: ${{ runner.temp }}/browser-screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
+
   release:
     name: Publish release
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs: build
+    needs: [build, browser]
     runs-on: ubuntu-latest
     permissions:
       contents: write
