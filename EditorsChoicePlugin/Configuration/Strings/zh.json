@@ -414,5 +414,19 @@
     "%s couldn't be imported.": "无法导入 %s。",
     "The Editor's Choice settings could not be loaded.": "无法加载 Editor's Choice 设置。",
     "Mixed mode needs at least one source with one or more titles.": "混合模式至少需要一个来源包含一部或以上作品。",
-    "The Editor's Choice settings could not be saved.": "无法保存 Editor's Choice 设置。"
+    "The Editor's Choice settings could not be saved.": "无法保存 Editor's Choice 设置。",
+    "Presets": "预设",
+    "Preset": "预设",
+    "Apply preset": "应用预设",
+    "Start from a ready-made look. A preset replaces the banner's size, composition, backdrop, readability, title, metadata, description, button, transition, and navigation settings across Layout, Style, and Motion. Colors, fonts, custom CSS, autoplay, theme videos, the Play button, and the backdrop image type and focus point stay as they are.": "从现成的外观开始。预设会替换横幅在“布局”“样式”和“动效”中的尺寸、构图、背景图、可读性、标题、元数据、简介、按钮、过渡和导航设置。颜色、字体、自定义 CSS、自动播放、主题视频、播放按钮以及背景图的图片类型和焦点保持不变。",
+    "Default": "默认",
+    "Cinematic": "影院",
+    "Spotlight": "聚光灯",
+    "Compact": "紧凑",
+    "The original look: a slim banner with the logo, poster, and details on the left, sliding between titles.": "原始外观：窄横幅，左侧显示徽标、海报和详细信息，在各个标题之间滑动切换。",
+    "A tall, film-like banner: the title sits low on the left over a bottom fade, with no poster, taglines, a trailer button, slow fade-and-zoom transitions, and a thin progress line.": "电影感的高横幅：标题位于左下方的底部渐变之上，不显示海报、标语和预告片按钮，使用缓慢的淡入淡出加缩放过渡，并显示一条细进度线。",
+    "A quiet banner: a small title with year and runtime, a two-line description, small outline buttons, still artwork, gentle fades, and a thin progress line.": "安静的横幅：带年份和时长的小标题、两行简介、小号描边按钮、静止的图片、柔和的淡入淡出，以及一条细进度线。",
+    "A centred, framed showcase: an inset card with a vignette, an extra-large title, glass pill buttons, and an iris that opens each slide from the centre.": "居中的画框式展示：带暗角的内嵌卡片、超大标题、玻璃质感的胶囊按钮，以及从中心打开每张幻灯片的光圈效果。",
+    "Leaves more room for the rows below: a small poster and title, a two-line description, small buttons, quick slides, and a slide counter. Phones hide the poster.": "为下方的行留出更多空间：小海报和小标题、两行简介、小按钮、快速切换的幻灯片，以及幻灯片计数器。手机上会隐藏海报。",
+    "%s applied. Review Layout, Style, and Motion in the preview, then save, or discard the changes.": "已应用“%s”。请在预览中检查“布局”“样式”和“动效”，然后保存或放弃更改。"
 }

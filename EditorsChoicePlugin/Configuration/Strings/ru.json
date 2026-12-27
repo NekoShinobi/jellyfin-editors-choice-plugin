@@ -414,5 +414,19 @@
     "%s couldn't be imported.": "Не удалось импортировать %s.",
     "The Editor's Choice settings could not be loaded.": "Не удалось загрузить настройки Editor's Choice.",
     "Mixed mode needs at least one source with one or more titles.": "Для смешанного режима нужен хотя бы один источник с ненулевым числом элементов.",
-    "The Editor's Choice settings could not be saved.": "Не удалось сохранить настройки Editor's Choice."
+    "The Editor's Choice settings could not be saved.": "Не удалось сохранить настройки Editor's Choice.",
+    "Presets": "Пресеты",
+    "Preset": "Пресет",
+    "Apply preset": "Применить пресет",
+    "Start from a ready-made look. A preset replaces the banner's size, composition, backdrop, readability, title, metadata, description, button, transition, and navigation settings across Layout, Style, and Motion. Colors, fonts, custom CSS, autoplay, theme videos, the Play button, and the backdrop image type and focus point stay as they are.": "Начните с готового оформления. Пресет заменяет настройки размера, композиции, задника, читаемости, заголовка, метаданных, описания, кнопок, переходов и навигации баннера на вкладках «Макет», «Стиль» и «Анимация». Цвета, шрифты, свой CSS, автопрокрутка, тематические видео, кнопка воспроизведения, а также тип изображения и точка фокуса задника остаются без изменений.",
+    "Default": "По умолчанию",
+    "Cinematic": "Кино",
+    "Spotlight": "Прожектор",
+    "Compact": "Компактный",
+    "The original look: a slim banner with the logo, poster, and details on the left, sliding between titles.": "Исходное оформление: узкий баннер с логотипом, постером и сведениями слева и прокруткой от одного элемента к другому.",
+    "A tall, film-like banner: the title sits low on the left over a bottom fade, with no poster, taglines, a trailer button, slow fade-and-zoom transitions, and a thin progress line.": "Высокий баннер в духе кино: заголовок расположен внизу слева поверх нижнего затемнения, без постера, слоганов и кнопки трейлера, с медленными переходами с растворением и масштабированием и тонкой линией прогресса.",
+    "A quiet banner: a small title with year and runtime, a two-line description, small outline buttons, still artwork, gentle fades, and a thin progress line.": "Сдержанный баннер: небольшой заголовок с годом и длительностью, описание в две строки, небольшие контурные кнопки, неподвижные изображения, мягкое растворение и тонкая линия прогресса.",
+    "A centred, framed showcase: an inset card with a vignette, an extra-large title, glass pill buttons, and an iris that opens each slide from the centre.": "Центрированная витрина в рамке: карточка с отступами и виньеткой, очень крупный заголовок, стеклянные кнопки-таблетки и диафрагма, открывающая каждый слайд из центра.",
+    "Leaves more room for the rows below: a small poster and title, a two-line description, small buttons, quick slides, and a slide counter. Phones hide the poster.": "Оставляет больше места для рядов ниже: небольшой постер и заголовок, описание в две строки, небольшие кнопки, быстрая смена слайдов и счётчик слайдов. На телефонах постер скрыт.",
+    "%s applied. Review Layout, Style, and Motion in the preview, then save, or discard the changes.": "Пресет «%s» применён. Проверьте вкладки «Макет», «Стиль» и «Анимация» в предпросмотре, затем сохраните или отмените изменения."
 }

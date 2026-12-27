@@ -32,6 +32,20 @@ The screenshot at the top of [README.md](README.md) shows the fork's Hero design
   artwork zoom intensity, theme video delay, pause on hover, slide indicator
   style and position, arrow style, and custom CSS. Defaults match the previous
   layout, and every value is validated on the server before reaching browsers.
+- Added appearance presets (Default, Cinematic, Minimal, Spotlight, Compact) to
+  the Layout tab. A preset fills the Layout, Style, and Motion settings as
+  unsaved changes, starting from the default look so no values from an earlier
+  preset remain. Content, opening slide, colors, fonts, custom CSS, autoplay,
+  theme videos, the Play button, and the backdrop image type and focus point
+  are left unchanged.
+- Play, Info, and Trailer buttons now share one fixed height in every browser,
+  with centred icons and labels. On wider screens they follow the description
+  with a fixed gap instead of sitting at the bottom of the text column, so
+  large buttons no longer cover the description. Preset banner heights now use
+  a definite grid row, as custom heights already did, so full-size poster
+  images no longer push the poster, title, and buttons past the banner.
+- The Iris transition fades out the old slide's text before the circle reaches
+  it, so the old and new text no longer show on top of each other.
 - Added an animation curve for slide transitions, the text reveal, and the
   artwork zoom: ten templates or a custom cubic Bézier curve, with a draggable
   and keyboard-accessible editor and a playback demo.

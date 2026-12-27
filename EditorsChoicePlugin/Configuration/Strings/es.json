@@ -414,5 +414,19 @@
     "%s couldn't be imported.": "No se pudo importar %s.",
     "The Editor's Choice settings could not be loaded.": "No se pudo cargar la configuración de Editor's Choice.",
     "Mixed mode needs at least one source with one or more titles.": "El modo mixto necesita al menos una fuente con uno o más títulos.",
-    "The Editor's Choice settings could not be saved.": "No se pudo guardar la configuración de Editor's Choice."
+    "The Editor's Choice settings could not be saved.": "No se pudo guardar la configuración de Editor's Choice.",
+    "Presets": "Ajustes predefinidos",
+    "Preset": "Ajuste predefinido",
+    "Apply preset": "Aplicar ajuste predefinido",
+    "Start from a ready-made look. A preset replaces the banner's size, composition, backdrop, readability, title, metadata, description, button, transition, and navigation settings across Layout, Style, and Motion. Colors, fonts, custom CSS, autoplay, theme videos, the Play button, and the backdrop image type and focus point stay as they are.": "Empieza con un aspecto ya preparado. Un ajuste predefinido sustituye la configuración de tamaño, composición, imagen de fondo, legibilidad, título, metadatos, descripción, botones, transiciones y navegación del banner en Diseño, Estilo y Movimiento. Los colores, las fuentes, el CSS personalizado, la reproducción automática, los vídeos de tema, el botón de reproducción y el tipo de imagen y el punto de enfoque de la imagen de fondo no cambian.",
+    "Default": "Predeterminado",
+    "Cinematic": "Cinematográfico",
+    "Spotlight": "Foco",
+    "Compact": "Compacto",
+    "The original look: a slim banner with the logo, poster, and details on the left, sliding between titles.": "El aspecto original: un banner estrecho con el logotipo, el póster y los detalles a la izquierda, que se desliza entre títulos.",
+    "A tall, film-like banner: the title sits low on the left over a bottom fade, with no poster, taglines, a trailer button, slow fade-and-zoom transitions, and a thin progress line.": "Un banner alto, de estilo cinematográfico: el título queda abajo a la izquierda sobre un degradado inferior, sin póster, eslóganes ni botón de tráiler, con transiciones lentas de fundido y zoom y una fina línea de progreso.",
+    "A quiet banner: a small title with year and runtime, a two-line description, small outline buttons, still artwork, gentle fades, and a thin progress line.": "Un banner discreto: un título pequeño con el año y la duración, una descripción de dos líneas, botones pequeños con contorno, imágenes fijas, fundidos suaves y una fina línea de progreso.",
+    "A centred, framed showcase: an inset card with a vignette, an extra-large title, glass pill buttons, and an iris that opens each slide from the centre.": "Una presentación centrada y enmarcada: una tarjeta con margen y viñeta, un título muy grande, botones de cristal en forma de píldora y un iris que abre cada diapositiva desde el centro.",
+    "Leaves more room for the rows below: a small poster and title, a two-line description, small buttons, quick slides, and a slide counter. Phones hide the poster.": "Deja más espacio para las filas de abajo: un póster y un título pequeños, una descripción de dos líneas, botones pequeños, diapositivas rápidas y un contador de diapositivas. En los teléfonos se oculta el póster.",
+    "%s applied. Review Layout, Style, and Motion in the preview, then save, or discard the changes.": "%s aplicado. Revisa Diseño, Estilo y Movimiento en la vista previa y, después, guarda o descarta los cambios."
 }

@@ -414,5 +414,19 @@
     "%s couldn't be imported.": "Impossibile importare %s.",
     "The Editor's Choice settings could not be loaded.": "Impossibile caricare le impostazioni di Editor's Choice.",
     "Mixed mode needs at least one source with one or more titles.": "La modalità Misto richiede almeno una fonte con uno o più titoli.",
-    "The Editor's Choice settings could not be saved.": "Impossibile salvare le impostazioni di Editor's Choice."
+    "The Editor's Choice settings could not be saved.": "Impossibile salvare le impostazioni di Editor's Choice.",
+    "Presets": "Preimpostazioni",
+    "Preset": "Preimpostazione",
+    "Apply preset": "Applica preimpostazione",
+    "Start from a ready-made look. A preset replaces the banner's size, composition, backdrop, readability, title, metadata, description, button, transition, and navigation settings across Layout, Style, and Motion. Colors, fonts, custom CSS, autoplay, theme videos, the Play button, and the backdrop image type and focus point stay as they are.": "Parti da un aspetto già pronto. Una preimpostazione sostituisce le impostazioni di dimensioni, composizione, sfondo, leggibilità, titolo, metadati, descrizione, pulsanti, transizioni e navigazione del banner in Layout, Stile e Movimento. Colori, caratteri, CSS personalizzato, riproduzione automatica, temi video, il pulsante di riproduzione e il tipo di immagine e il punto focale dello sfondo restano invariati.",
+    "Default": "Predefinito",
+    "Cinematic": "Cinematografico",
+    "Spotlight": "Riflettori",
+    "Compact": "Compatto",
+    "The original look: a slim banner with the logo, poster, and details on the left, sliding between titles.": "L'aspetto originale: un banner sottile con logo, locandina e dettagli a sinistra, che scorre da un titolo all'altro.",
+    "A tall, film-like banner: the title sits low on the left over a bottom fade, with no poster, taglines, a trailer button, slow fade-and-zoom transitions, and a thin progress line.": "Un banner alto, in stile cinematografico: il titolo è in basso a sinistra sopra una sfumatura, senza locandina, tagline né pulsante del trailer, con transizioni lente in dissolvenza e zoom e una sottile linea di avanzamento.",
+    "A quiet banner: a small title with year and runtime, a two-line description, small outline buttons, still artwork, gentle fades, and a thin progress line.": "Un banner sobrio: un titolo piccolo con anno e durata, una descrizione su due righe, piccoli pulsanti con contorno, immagini ferme, dissolvenze morbide e una sottile linea di avanzamento.",
+    "A centred, framed showcase: an inset card with a vignette, an extra-large title, glass pill buttons, and an iris that opens each slide from the centre.": "Una vetrina centrata e incorniciata: una scheda rientrata con vignettatura, un titolo molto grande, pulsanti in vetro a forma di pillola e un'iride che apre ogni diapositiva dal centro.",
+    "Leaves more room for the rows below: a small poster and title, a two-line description, small buttons, quick slides, and a slide counter. Phones hide the poster.": "Lascia più spazio alle righe sottostanti: locandina e titolo piccoli, una descrizione su due righe, pulsanti piccoli, diapositive rapide e un contatore delle diapositive. Sui telefoni la locandina è nascosta.",
+    "%s applied. Review Layout, Style, and Motion in the preview, then save, or discard the changes.": "%s applicato. Controlla Layout, Stile e Movimento nell'anteprima, poi salva o annulla le modifiche."
 }

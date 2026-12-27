@@ -45,10 +45,22 @@ browser height (25–100%), or a full screen height banner. Full screen mode can
 beneath the Jellyfin header. Devices below 768px wide can use their own height or
 inherit the desktop setting.
 
-Presets retain Hero's extra 120px. Existing installations using the old layout
+Height presets retain Hero's extra 120px. Existing installations using the old layout
 now use Hero sizing. Custom heights use the specified value. A live preview
 beside the Opening slide, Layout, Style, and Motion tabs shows titles from your
 library (or built-in artwork) with the current settings, for desktop or mobile.
+
+The top of the Layout tab offers appearance presets: **Default** (the original
+look), **Cinematic** (a tall banner with the title low over a bottom fade and
+slow fade-and-zoom transitions), **Minimal** (small text and outline buttons,
+still artwork, gentle fades), **Spotlight** (a centred title in an inset frame
+with an iris transition), and **Compact** (a short banner with small text and
+buttons). Applying one replaces the size, composition, backdrop, readability,
+title, metadata, description, button, transition, and navigation settings in
+Layout, Style, and Motion; colors, fonts, custom CSS, autoplay, theme videos,
+the Play button, and the backdrop image type and focus point are kept. The
+result appears in the preview and is not saved until you choose Save, so
+Discard returns to the saved settings.
 
 Layout also controls text alignment (with a separate phone setting), vertical
 position, text width, poster placement and size, an inset card frame, the

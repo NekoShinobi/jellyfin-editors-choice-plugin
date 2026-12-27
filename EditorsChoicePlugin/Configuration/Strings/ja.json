@@ -414,5 +414,19 @@
     "%s couldn't be imported.": "%s をインポートできませんでした。",
     "The Editor's Choice settings could not be loaded.": "Editor's Choice の設定を読み込めませんでした。",
     "Mixed mode needs at least one source with one or more titles.": "ミックスモードでは、1つ以上のタイトルを持つソースが少なくとも1つ必要です。",
-    "The Editor's Choice settings could not be saved.": "Editor's Choice の設定を保存できませんでした。"
+    "The Editor's Choice settings could not be saved.": "Editor's Choice の設定を保存できませんでした。",
+    "Presets": "プリセット",
+    "Preset": "プリセット",
+    "Apply preset": "プリセットを適用",
+    "Start from a ready-made look. A preset replaces the banner's size, composition, backdrop, readability, title, metadata, description, button, transition, and navigation settings across Layout, Style, and Motion. Colors, fonts, custom CSS, autoplay, theme videos, the Play button, and the backdrop image type and focus point stay as they are.": "用意されたデザインから始めます。プリセットは、レイアウト、スタイル、モーションにあるバナーのサイズ、構成、背景、読みやすさ、タイトル、メタデータ、説明、ボタン、トランジション、ナビゲーションの設定を置き換えます。色、フォント、カスタム CSS、自動再生、テーマビデオ、再生ボタン、背景の画像の種類と焦点はそのまま残ります。",
+    "Default": "デフォルト",
+    "Cinematic": "シネマ",
+    "Spotlight": "スポットライト",
+    "Compact": "コンパクト",
+    "The original look: a slim banner with the logo, poster, and details on the left, sliding between titles.": "元のデザイン。ロゴ、ポスター、詳細を左側に置いた細いバナーで、タイトル間をスライドで切り替えます。",
+    "A tall, film-like banner: the title sits low on the left over a bottom fade, with no poster, taglines, a trailer button, slow fade-and-zoom transitions, and a thin progress line.": "映画のような縦長のバナー。タイトルは左下の下部グラデーションの上に置かれ、ポスター、キャッチコピー、予告編ボタンはなく、ゆっくりとしたフェードとズームで切り替わり、細い進行ラインが表示されます。",
+    "A quiet banner: a small title with year and runtime, a two-line description, small outline buttons, still artwork, gentle fades, and a thin progress line.": "落ち着いたバナー。年と上映時間を添えた小さなタイトル、2 行の説明、小さな枠線ボタン、静止したアートワーク、穏やかなフェード、細い進行ラインで構成されます。",
+    "A centred, framed showcase: an inset card with a vignette, an extra-large title, glass pill buttons, and an iris that opens each slide from the centre.": "中央に配置した額縁風のショーケース。ビネット付きの内側に収めたカード、特大のタイトル、ガラス風のピル型ボタン、そして各スライドを中央から開くアイリスで構成されます。",
+    "Leaves more room for the rows below: a small poster and title, a two-line description, small buttons, quick slides, and a slide counter. Phones hide the poster.": "下の行により多くのスペースを残します。小さなポスターとタイトル、2 行の説明、小さなボタン、素早いスライド、スライドカウンターで構成されます。スマートフォンではポスターを表示しません。",
+    "%s applied. Review Layout, Style, and Motion in the preview, then save, or discard the changes.": "%s を適用しました。プレビューでレイアウト、スタイル、モーションを確認してから、保存するか変更を破棄してください。"
 }

@@ -473,6 +473,26 @@ async function expectHeight(page, expected) {
         await phone.setViewportSize({ width: 1440, height: 900 });
         await phone.waitForFunction(() => document.querySelector('.editorsChoiceContainer').dataset.ecAlign === 'right');
         await phone.close();
+        // Buttons share one height, follow the description with a gap, and stay inside
+        // the banner at the default height, whatever their size.
+        for (const heroButtonSize of ['small', 'medium', 'large']) {
+            const actions = await home(browser, { enableThemeVideos: false, heroButtonSize, showTrailerButton: true,
+                favourites: [{ ...appearanceItem, overview_html: '<p>' + 'A long description that wraps onto several lines. '.repeat(8) + '</p>' }] });
+            const layout = await actions.evaluate(() => {
+                const slide = document.querySelector('.splide__slide.is-active:not(.splide__slide--clone)');
+                const box = selector => slide.querySelector(selector).getBoundingClientRect();
+                return {
+                    heights: [...slide.querySelectorAll('.editorsChoiceItemActions .emby-button')].map(button => Math.round(button.getBoundingClientRect().height)),
+                    gap: box('.editorsChoiceItemActions').top - box('.editorsChoiceItemOverview').bottom,
+                    overflow: box('.editorsChoiceItemActions').bottom - document.querySelector('.splide__track').getBoundingClientRect().bottom,
+                };
+            });
+            assert.equal(layout.heights.length, 3, heroButtonSize);
+            assert.equal(new Set(layout.heights).size, 1, `${heroButtonSize} buttons share one height: ${layout.heights}`);
+            assert.ok(layout.gap >= 12, `${heroButtonSize} buttons clear the description (${layout.gap}px)`);
+            assert.ok(layout.overflow <= 0.5, `${heroButtonSize} buttons stay inside the banner (${layout.overflow}px)`);
+            await actions.close();
+        }
         console.log('PASS appearance settings: layout, metadata, buttons, indicators, scrim, custom CSS');
 
         const settings = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -810,10 +830,84 @@ async function expectHeight(page, expected) {
         assert.equal(await settings.locator('#TransitionDurationMs').isDisabled(), true);
         assert.equal(await settings.locator('#TransitionEasing-container').isVisible(), false);
         assert.equal(await settings.locator('#BannerSubtractHeader-container').isVisible(), false);
+
+        // Presets fill the appearance fields only; Discard and Save treat them like edits.
+        await settings.click('#EditorsChoiceDiscard');
+        assert.equal(await status(), 'All changes saved');
+        await openTab('layout');
+        const keptBefore = await settings.evaluate(() => Object.fromEntries(['TitleFont', 'HeroScrimColor', 'HeroBackdropPositionSelect',
+            'EnableThemeVideos', 'EnableAutoplay', 'AutoplayInterval', 'ShowPlayButton', 'HeroCustomCss', 'OpeningSlideTitle']
+            .map(id => { const el = document.getElementById(id); return [id, el.type === 'checkbox' ? el.checked : el.value]; })));
+        assert.equal(await settings.locator('#LookPreset').inputValue(), 'default');
+        assert.match(await settings.locator('#LookPresetDescription').textContent(), /original look/);
+        await settings.selectOption('#LookPreset', 'cinematic');
+        assert.match(await settings.locator('#LookPresetDescription').textContent(), /film-like/);
+        assert.equal(await status(), 'All changes saved');
+        await settings.click('#LookPresetApply');
+        assert.equal(await settings.locator('#BannerHeightMode').inputValue(), 'viewport');
+        assert.equal(await settings.locator('#BannerViewportHeight').inputValue(), '85');
+        assert.equal(await settings.locator('#BannerViewportHeight-container').isVisible(), true);
+        assert.equal(await settings.locator('#HeroPosterMode').inputValue(), 'hidden');
+        assert.equal(await settings.locator('#HeroScrimStyle').inputValue(), 'bottom');
+        assert.equal(await status(), 'Unsaved changes in Layout, Style, Motion');
+        assert.match(await settings.locator('#LookPresetStatus').textContent(), /^Cinematic applied/);
+        await openTab('style');
+        assert.equal(await settings.locator('#ShowTagline').isChecked(), true);
+        assert.equal(await settings.locator('#HeroButtonShape').inputValue(), 'pill');
+        assert.deepEqual(await settings.locator('#HeroMetadataFieldList li').evaluateAll(rows => rows.map(row => row.dataset.metadataField)).then(order => order.slice(0, 4)),
+            ['year', 'official', 'runtime', 'genres']);
+        assert.equal(await settings.locator('#HeroMetadataField-type').isChecked(), false);
+        assert.equal(await settings.locator('#HeroMaxGenres-container').isVisible(), true);
+        await openTab('motion');
+        assert.equal(await settings.locator('#TransitionEffectSelect').inputValue(), 'zoom');
+        assert.equal(await settings.locator('#TransitionDurationMs').inputValue(), '1200');
+        assert.equal(await settings.locator('#TransitionEasing').inputValue(), 'gentle');
+        assert.equal(await settings.locator('#TransitionEasingValue').textContent(), 'cubic-bezier(0.4, 0, 0.2, 1)');
+        assert.equal(await settings.locator('#HeroIndicatorStyle').inputValue(), 'progress');
+        // A second preset replaces every appearance field, not only the ones it changes.
+        await openTab('layout');
+        await settings.selectOption('#LookPreset', 'minimal');
+        assert.equal(await settings.locator('#LookPresetStatus').textContent(), '');
+        await settings.click('#LookPresetApply');
+        assert.equal(await settings.locator('#BannerHeightMode').inputValue(), 'preset');
+        assert.equal(await settings.locator('#BannerHeightSelect').inputValue(), '360');
+        assert.equal(await settings.locator('#HeroScrimStyle').inputValue(), 'side');
+        assert.equal(await settings.locator('#ShowTagline').isChecked(), false);
+        assert.equal(await settings.locator('#ShowTrailerButton').isChecked(), false);
+        assert.equal(await settings.locator('#EnableBackgroundMotion').isChecked(), false);
+        assert.equal(await settings.locator('#HeroMetadataOrder').inputValue().then(order => order.split(',').slice(0, 2).join(',')), 'year,runtime');
+        await settings.click('#EditorsChoiceDiscard');
+        assert.equal(await status(), 'All changes saved');
+        assert.equal(await settings.locator('#LookPresetStatus').textContent(), '');
+        await settings.selectOption('#LookPreset', 'spotlight');
+        await settings.click('#LookPresetApply');
+        const keptAfter = await settings.evaluate(ids => Object.fromEntries(ids
+            .map(id => { const el = document.getElementById(id); return [id, el.type === 'checkbox' ? el.checked : el.value]; })), Object.keys(keptBefore));
+        assert.deepEqual(keptAfter, keptBefore);
+        await settings.evaluate(() => { window.saved = null; });
+        await settings.locator('form').evaluate(el => el.requestSubmit());
+        await settings.waitForFunction(() => window.saved);
+        const savedPreset = await settings.evaluate(() => saved);
+        assert.equal(savedPreset.BannerHeightMode, 'preset');
+        assert.equal(savedPreset.BannerHeight, 500);
+        assert.equal(savedPreset.HeroContentAlignment, 'center');
+        assert.equal(savedPreset.HeroContentMaxWidth, 60);
+        assert.equal(savedPreset.HeroFrameStyle, 'inset');
+        assert.equal(savedPreset.HeroCornerRadius, 20);
+        assert.equal(savedPreset.HeroScrimStyle, 'vignette');
+        assert.equal(savedPreset.HeroTitleSize, 'xlarge');
+        assert.equal(savedPreset.HeroButtonVariant, 'glass');
+        assert.equal(savedPreset.TransitionEffect, 'iris');
+        assert.equal(savedPreset.TransitionDurationMs, 900);
+        assert.equal(savedPreset.TransitionEasing, 'smooth');
+        assert.deepEqual(savedPreset.HeroMetadataFields, ['type', 'rating', 'year', 'runtime', 'official']);
+        assert.equal(savedPreset.TitleFont, 'georgia');
+        assert.equal(await status(), 'All changes saved');
+        assert.equal(await settings.locator('#LookPresetStatus').textContent(), '');
         assert.deepEqual(await settings.evaluate(() => alerts), []);
         await settings.close();
         assert.deepEqual(errors, []);
-        console.log('PASS settings tabs, unsaved changes, conditional fields, validation, preview, and persistence');
+        console.log('PASS settings tabs, unsaved changes, conditional fields, validation, preview, presets, and persistence');
     } finally {
         await browser.close();
     }

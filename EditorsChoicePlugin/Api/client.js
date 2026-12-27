@@ -595,6 +595,7 @@ const container = `
   }
 
   .editorsChoiceItemActions {
+    --ec-action-height: 3.2em;
     position: absolute;
     z-index: 3;
     left: 0;
@@ -603,6 +604,7 @@ const container = `
     flex-direction: row;
     align-items: flex-start;
     gap: 0.55rem;
+    font-size: calc(var(--ec-action-scale, 1) * 1em);
   }
 
   .editorsChoicePlayAction {
@@ -611,15 +613,29 @@ const container = `
     align-items: stretch;
   }
 
+  /* A fixed height keeps Play, Info, and Trailer the same size in every browser:
+     left to padding and line height, the icon-only Info button and the labelled
+     buttons size differently depending on the font and icon metrics. */
   .editorsChoiceItemButton,
   .editorsChoiceInfoButton,
   .editorsChoiceTrailerButton {
     width: fit-content !important;
+    height: var(--ec-action-height);
+    box-sizing: border-box;
     display: inline-flex !important;
     align-items: center;
     gap: 0.4em;
     position: relative;
     margin: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .editorsChoiceItemActions .material-icons {
+    display: block;
+    line-height: 1;
   }
 
   .editorsChoiceInfoButton {
@@ -701,6 +717,12 @@ const container = `
 
     .editorsChoiceInfo--withAction {
       padding-bottom: 3.75rem;
+    }
+
+    /* Phones pin the buttons to the bottom: reserve their height, which follows
+       the button size setting, so the description never runs into them. */
+    .editorsChoiceMediaSlide .editorsChoiceInfo--withAction {
+      padding-bottom: max(3.75rem, calc(var(--ec-action-scale, 1) * 3.2em + 1.1rem));
     }
 
     .editorsChoiceItemActions {
@@ -1360,8 +1382,8 @@ const container = `
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
-  .editorsChoiceContainer[data-ec-button-size="small"] .editorsChoiceItemActions { font-size: 0.88em; }
-  .editorsChoiceContainer[data-ec-button-size="large"] .editorsChoiceItemActions { font-size: 1.15em; }
+  .editorsChoiceContainer[data-ec-button-size="small"] { --ec-action-scale: 0.88; }
+  .editorsChoiceContainer[data-ec-button-size="large"] { --ec-action-scale: 1.15; }
   .editorsChoiceContainer[data-ec-button-variant="outline"] .editorsChoiceItemActions .emby-button:not(.editorsChoiceCustomButton) {
     border: 2px solid rgba(255, 255, 255, 0.72) !important;
     color: #fff !important;
@@ -1381,6 +1403,32 @@ const container = `
   }
   .editorsChoiceContainer[data-ec-button-variant="glass"] .editorsChoiceItemActions .button-submit:not(.editorsChoiceCustomButton) {
     background: rgba(255, 255, 255, 0.24) !important;
+  }
+
+  /* A definite row for every banner height, not only custom ones: an auto row grows
+     to the poster image's natural size and pushes the poster, title, and buttons
+     past the bottom of the banner. */
+  .editorsChoiceHeroMode .editorsChoiceItemBanner > .editorsChoiceContent { grid-template-rows: minmax(0, 1fr); }
+
+  /* On wider screens the buttons follow the description with a fixed gap, instead of
+     sitting at the bottom of the text column. Pinned to the bottom, the gap changed
+     with the banner height and text length, and large buttons covered the text. */
+  @media screen and (min-width: 501px) {
+    .editorsChoiceHeroMode .editorsChoiceContainer .editorsChoiceMediaSlide .editorsChoiceInfo {
+      height: 100%;
+      padding-bottom: 0;
+    }
+
+    .editorsChoiceHeroMode .editorsChoiceContainer .editorsChoiceMediaSlide .editorsChoiceItemActions {
+      position: static;
+      flex: none;
+      align-self: flex-start;
+      margin-top: 1.1rem;
+      transform: none;
+    }
+
+    .editorsChoiceHeroMode .editorsChoiceContainer[data-ec-align="center"] .editorsChoiceMediaSlide .editorsChoiceItemActions { align-self: center; }
+    .editorsChoiceHeroMode .editorsChoiceContainer[data-ec-align="right"] .editorsChoiceMediaSlide .editorsChoiceItemActions { align-self: flex-end; }
   }
 
   /* Navigation */
@@ -2550,16 +2598,20 @@ function bannerTransitionAnimations(effect, { incoming, outgoing, direction, dur
             : "50% 50%";
         // The diagonal covers every corner from any origin inside the slide.
         const radius = Math.ceil(Math.hypot(box.width, box.height));
-        return {
-            revealDelay: duration * 0.3,
-            animations: [
-                incoming.animate([
-                    { clipPath: `circle(0px at ${origin})`, opacity: 1 },
-                    { clipPath: `circle(${radius}px at ${origin})`, opacity: 1 },
-                ], eased),
-                outgoing.animate([{ opacity: 1 }, { opacity: 1 }], eased),
-            ],
-        };
+        const animations = [
+            incoming.animate([
+                { clipPath: `circle(0px at ${origin})`, opacity: 1 },
+                { clipPath: `circle(${radius}px at ${origin})`, opacity: 1 },
+            ], eased),
+            outgoing.animate([{ opacity: 1 }, { opacity: 1 }], eased),
+        ];
+        // The old text fades out before the circle reaches it, and the new text's
+        // reveal waits until then, so the two never show at once in the same place.
+        const content = outgoing.querySelector(":scope > .editorsChoiceContent");
+        if (content) {
+            animations.push(content.animate([{ opacity: 1, easing }, { opacity: 0, offset: 0.3 }, { opacity: 0 }], stepped));
+        }
+        return { revealDelay: duration * 0.35, animations };
     }
 
     // Fade + Zoom.

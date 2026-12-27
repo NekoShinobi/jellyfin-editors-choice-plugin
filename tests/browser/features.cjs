@@ -195,6 +195,9 @@ async function home(browser, data, { lang = 'en', tv = false, viewport = { width
                 assert.equal(early.revealDelay, '600ms');
             } else {
                 assert.match(middle.incomingClip, /circle/);
+                // The old text is gone before the new text's reveal starts.
+                assert.equal(early.outgoingContentOpacity, 0, 'old text fades before the circle reaches it');
+                assert.equal(early.revealDelay, '350ms');
             }
             await page.evaluate(() => document.getAnimations()
                 .filter(animation => animation.effect?.target?.closest?.('.splide__slide') && animation.effect.getComputedTiming().endTime !== Infinity)
@@ -202,7 +205,7 @@ async function home(browser, data, { lang = 'en', tv = false, viewport = { width
             await page.waitForFunction(() => !document.querySelector('.editorsChoiceTransitionOutgoing') && testSlider.index === 1);
             await page.close();
         }
-        console.log('PASS parallax, dip, staggered, and iris transitions animate');
+        console.log('PASS parallax, dip, staggered, and iris transitions animate; iris clears the old text first');
         assert.deepEqual(errors, []);
         console.log('PASS no page errors');
     } finally {
