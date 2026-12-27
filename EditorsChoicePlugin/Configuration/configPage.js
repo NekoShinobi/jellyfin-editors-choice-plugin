@@ -219,6 +219,8 @@ export default function (view) {
     const ApiClient = globalThis.ApiClient;
     const Dashboard = globalThis.Dashboard;
     const form = view.querySelector(".editorsChoiceConfigurationForm");
+    const settingsHeader = view.querySelector(".editorsChoiceSettingsHeader");
+    const settingsLayout = view.querySelector(".editorsChoiceSettingsLayout");
     const tabs = Array.from(view.querySelectorAll(".editorsChoiceTab"));
     const panels = Array.from(view.querySelectorAll("[data-tab-panel]"));
     const state = {
@@ -403,6 +405,7 @@ export default function (view) {
 
     function selectTab(name, focus = false) {
         if (!panels.some((panel) => panel.dataset.tabPanel === name)) name = "content";
+        const changed = state.activeTab !== name;
         state.activeTab = name;
         for (const tab of tabs) {
             const selected = tab.dataset.tab === name;
@@ -413,7 +416,7 @@ export default function (view) {
         for (const panel of panels) panel.hidden = panel.dataset.tabPanel !== name;
         const showPreview = previewTabs.has(name);
         field("BannerPreviewPanel").hidden = !showPreview;
-        view.querySelector(".editorsChoiceSettingsLayout").classList.toggle("editorsChoiceSettingsLayout--withPreview", showPreview);
+        settingsLayout.classList.toggle("editorsChoiceSettingsLayout--withPreview", showPreview);
         try {
             sessionStorage.setItem(tabStorageKey, name);
         } catch {
@@ -421,6 +424,11 @@ export default function (view) {
         }
         updateStickyLayout();
         updatePreview();
+        // A tab selected while the header is pinned should start at its first row.
+        if (changed) {
+            const overlap = settingsHeader.getBoundingClientRect().bottom - settingsLayout.getBoundingClientRect().top;
+            if (overlap > 0) (findScrollParent(form) || window).scrollBy({ top: -overlap, behavior: "instant" });
+        }
     }
 
     function handleTabKeydown(event) {
@@ -506,7 +514,7 @@ export default function (view) {
         const scrolled = scroller ? scroller.scrollTop : window.scrollY;
         const restingTop = form.getBoundingClientRect().top - scrollerTop + scrolled;
         view.style.setProperty("--ec-header-offset", `${Math.max(0, Math.ceil(top - restingTop))}px`);
-        view.style.setProperty("--ec-tabs-height", `${view.querySelector(".editorsChoiceSettingsHeader").offsetHeight}px`);
+        view.style.setProperty("--ec-tabs-height", `${settingsHeader.offsetHeight}px`);
         view.style.setProperty("--ec-settings-bg", findBackground(form));
     }
 
