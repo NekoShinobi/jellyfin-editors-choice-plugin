@@ -4,7 +4,8 @@ These checks use Chromium with the actual Splide carousel and mocked Jellyfin
 responses. They cover all transitions with Hero and legacy layout settings, cleanup during navigation,
 pixel/percentage/fullscreen heights, mobile overrides, header resizing, reduced
 motion, dimming, video suppression, font choices, settings validation/save/reload, early skeleton height, stable
-hydration, empty results, and error recovery. `features.cjs` covers blurhash
+hydration, empty results, and error recovery. They also check that Splide loads from
+the plugin, with or without a base path, and that nothing is requested from a CDN. `features.cjs` covers blurhash
 placeholders, carousel labels, keyboard and TV remote navigation, neighbour
 preloading, translations, and the editor reminder.
 
