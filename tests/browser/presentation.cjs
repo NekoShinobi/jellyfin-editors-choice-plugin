@@ -904,6 +904,60 @@ async function expectHeight(page, expected) {
         assert.equal(savedPreset.TitleFont, 'georgia');
         assert.equal(await status(), 'All changes saved');
         assert.equal(await settings.locator('#LookPresetStatus').textContent(), '');
+
+        // A dashboard wrapper with overflow:hidden traps the sticky bar below the viewport.
+        const pill = settings.locator('.editorsChoiceSavePill');
+        const save = settings.locator('.editorsChoiceSaveBar button[type="submit"]');
+        const radius = settings.locator('#HeroCornerRadius');
+        await settings.evaluate(() => {
+            const footer = document.createElement('div');
+            footer.className = 'appfooter';
+            footer.style.cssText = 'position:fixed; inset:auto 0 0; height:64px; z-index:1201';
+            document.body.append(footer);
+        });
+        await settings.setViewportSize({ width: 360, height: 640 });
+        await radius.fill('12');
+        await settings.waitForFunction(() => document.querySelector('.editorsChoiceSaveBar').getBoundingClientRect().bottom <= innerHeight - 64);
+        assert.equal(await pill.isVisible(), false);
+        await radius.fill('20');
+        await settings.evaluate(() => {
+            document.querySelector('[data-role="content"]').style.overflow = 'hidden';
+            window.scrollTo(0, 0);
+        });
+        assert.ok((await save.boundingBox()).y > 640);
+        assert.equal(await pill.isVisible(), false);
+        await radius.fill('12');
+        await pill.waitFor();
+        const box = await pill.boundingBox();
+        assert.ok(box.x >= 0 && box.x + box.width <= 360 && box.y + box.height <= 640 - 64);
+        await radius.fill('20');
+        assert.equal(await pill.isVisible(), false);
+        await radius.fill('12');
+        await pill.waitFor();
+        await settings.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await pill.waitFor({ state: 'hidden' });
+        // The button is still inside the viewport, but the playback controls now cover it.
+        await settings.evaluate(() => window.scrollBy(0, -64));
+        const covered = await save.boundingBox();
+        assert.ok(covered.y >= 640 - 64 && covered.y + covered.height <= 640);
+        await pill.waitFor();
+        await settings.evaluate(() => window.scrollTo(0, 0));
+        const view = settings.locator('.editorsChoiceConfigurationPage');
+        await view.dispatchEvent('viewhide');
+        assert.equal(await pill.isVisible(), false);
+        await view.dispatchEvent('viewshow');
+        await pill.locator('[type="button"]').click();
+        assert.equal(await radius.inputValue(), '20');
+        assert.equal(await pill.isVisible(), false);
+        await settings.evaluate(() => { window.saved = null; });
+        await radius.fill('33');
+        await pill.locator('[type="submit"]').click();
+        assert.equal(await settings.evaluate(() => window.saved), null);
+        await radius.fill('12');
+        await pill.locator('[type="submit"]').click();
+        await pill.waitFor({ state: 'hidden' });
+        assert.equal(await settings.evaluate(() => saved.HeroCornerRadius), 12);
+        assert.equal(await status(), 'All changes saved');
         assert.deepEqual(await settings.evaluate(() => alerts), []);
         await settings.close();
         assert.deepEqual(errors, []);

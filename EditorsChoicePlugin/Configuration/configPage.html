@@ -927,7 +927,7 @@
             .editorsChoiceSaveBar {
                 position: sticky;
                 z-index: 5;
-                bottom: 0;
+                bottom: var(--ec-footer-height, 0px);
                 display: flex;
                 flex-wrap: wrap;
                 align-items: center;
@@ -958,9 +958,43 @@
                 background: #f0b429;
             }
 
-            .editorsChoiceSaveBar .emby-button {
+            .editorsChoiceSaveBar .emby-button,
+            .editorsChoiceSavePill .emby-button {
                 width: auto;
                 margin: 0;
+            }
+
+            .editorsChoiceSavePill {
+                position: fixed;
+                z-index: 6;
+                bottom: calc(1rem + max(var(--ec-footer-height, 0px), env(safe-area-inset-bottom, 0px)));
+                left: 50%;
+                transform: translateX(-50%);
+                display: flex;
+                gap: .4rem;
+                width: max-content;
+                max-width: calc(100% - 2rem);
+                box-sizing: border-box;
+                padding: .4rem;
+                border: 1px solid var(--ec-line);
+                border-radius: 3rem;
+                background: var(--ec-settings-bg, #101010);
+                box-shadow: 0 .25rem 1rem rgba(0, 0, 0, .35);
+            }
+
+            .editorsChoiceSavePill .emby-button {
+                justify-content: center;
+                min-height: 2.75rem;
+                padding: .5rem .75rem;
+                border-radius: 3rem;
+                font-size: .9rem;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+
+            .editorsChoiceSavePill .button-submit {
+                flex-shrink: 0;
+                max-width: 50%;
             }
 
             .editorsChoiceTransferActions {
@@ -2146,6 +2180,10 @@
                         <button is="emby-button" type="submit" class="raised button-submit emby-button">
                             <span>Save</span>
                         </button>
+                    </div>
+                    <div class="editorsChoiceSavePill" hidden>
+                        <button is="emby-button" type="button" class="raised emby-button"><span>Discard changes</span></button>
+                        <button is="emby-button" type="submit" class="raised button-submit emby-button"><span>Save</span></button>
                     </div>
                 </form>
             </div>

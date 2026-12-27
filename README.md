@@ -38,10 +38,13 @@ The primary play button on featured media slides can also use an administrator-s
 
 Hero is the only layout; the old layout switch and Banner Heading setting have
 been removed. Settings are grouped into tabs: Content, Opening slide, Layout,
-Style, Motion, and Advanced. A dot marks tabs with unsaved changes, and Discard
-restores the saved values. Layout supports the
-existing height presets, an exact pixel height (240–2160px), a percentage of the
-browser height (25–100%), or a full screen height banner. Full screen mode can fit
+Style, Motion, and Advanced. A dot marks tabs with unsaved changes. If the Save
+button is out of view while you have edits, a floating pill offers **Save** and
+**Discard changes**. Discard restores the saved values across all tabs.
+
+Layout supports the existing height presets, an exact pixel height (240–2160px),
+a percentage of the browser height (25–100%), or a full screen height banner.
+Full screen mode can fit
 beneath the Jellyfin header. Devices below 768px wide can use their own height or
 inherit the desktop setting.
 

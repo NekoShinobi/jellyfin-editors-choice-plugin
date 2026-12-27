@@ -783,9 +783,42 @@ export default function (view) {
         view.style.setProperty("--ec-header-offset", `${Math.max(0, Math.ceil(top - restingTop))}px`);
         view.style.setProperty("--ec-tabs-height", `${settingsHeader.offsetHeight}px`);
         view.style.setProperty("--ec-settings-bg", findBackground(form));
+        if (viewShown) observeSaveButton();
     }
 
     /* ===== Unsaved changes ===== */
+
+    const saveButton = form.querySelector('.editorsChoiceSaveBar [type="submit"]');
+    const discardButton = field("EditorsChoiceDiscard");
+    const savePill = form.querySelector(".editorsChoiceSavePill");
+    let viewShown = false;
+    let saveObserver;
+    let footerHeight;
+    let saveInView = true;
+
+    function updateSavePill() {
+        savePill.hidden = saveInView || discardButton.disabled;
+    }
+
+    // Some dashboard layouts clip the sticky bar. Measure the original button
+    // against the viewport above Jellyfin's fixed playback controls.
+    function observeSaveButton() {
+        const footer = document.querySelector(".appfooter");
+        if (footer) layoutObserver?.observe(footer);
+        const height = footer?.offsetHeight || 0;
+        if (height === footerHeight) return;
+        footerHeight = height;
+        view.style.setProperty("--ec-footer-height", `${height}px`);
+        if (typeof IntersectionObserver !== "function") return;
+
+        saveObserver?.disconnect();
+        saveObserver = new IntersectionObserver((entries, observer) => {
+            if (observer !== saveObserver) return;
+            saveInView = entries[entries.length - 1].intersectionRatio >= 0.5;
+            updateSavePill();
+        }, { threshold: 0.5, rootMargin: `0px 0px -${height}px` });
+        saveObserver.observe(saveButton);
+    }
 
     function controlKey(control) {
         if (control.id) return untrackedFields.has(control.id) ? null : control.id;
@@ -831,7 +864,8 @@ export default function (view) {
         const status = field("EditorsChoiceSaveStatus");
         status.textContent = names.length ? t("Unsaved changes in %s", names.join(t(", "))) : t("All changes saved");
         status.classList.toggle("editorsChoiceSaveStatus--dirty", names.length > 0);
-        field("EditorsChoiceDiscard").disabled = names.length === 0;
+        discardButton.disabled = names.length === 0;
+        updateSavePill();
     }
 
     function discardChanges() {
@@ -2032,6 +2066,7 @@ export default function (view) {
     }
 
     async function handleShow() {
+        viewShown = true;
         updateStickyLayout();
         window.addEventListener("resize", updateStickyLayout);
         // Jellyfin can still be laying out its header and this page when it is shown.
@@ -2112,7 +2147,8 @@ export default function (view) {
     field("EnableAutoplay").addEventListener("change", updateConditionalVisibility);
     field("HeroCustomCss").addEventListener("input", validateCustomCss);
     field("HeroMetadataFieldList").addEventListener("click", moveMetadataField);
-    field("EditorsChoiceDiscard").addEventListener("click", discardChanges);
+    discardButton.addEventListener("click", discardChanges);
+    savePill.querySelector('[type="button"]').addEventListener("click", discardChanges);
     field("LookPreset").addEventListener("change", () => {
         describeLookPreset();
         field("LookPresetStatus").textContent = "";
@@ -2169,11 +2205,17 @@ export default function (view) {
     describeLookPreset();
     selectTab(readStoredTab() || "content");
     view.addEventListener("viewhide", () => {
+        viewShown = false;
         previewAnimation?.cancel();
         easingDemo?.cancel();
         window.removeEventListener("resize", updateStickyLayout);
         layoutTimers.forEach((timer) => window.clearTimeout(timer));
         layoutObserver?.disconnect();
+        saveObserver?.disconnect();
+        saveObserver = null;
+        footerHeight = undefined;
+        saveInView = true;
+        updateSavePill();
         observedHeaders = new Set();
     });
     view.addEventListener("viewshow", handleShow);
