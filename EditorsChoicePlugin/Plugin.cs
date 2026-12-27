@@ -32,9 +32,15 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     public static Plugin? Instance { get; private set; } = null!;
 
+    /// <summary>
+    /// Languages with a settings page translation in Configuration/Strings. Keep in sync
+    /// with translatedLanguages in configPage.js.
+    /// </summary>
+    public static IReadOnlyList<string> SettingsLanguages { get; } = ["de", "es", "fr", "it", "ja", "pt", "ru", "zh"];
+
     public IEnumerable<PluginPageInfo> GetPages()
     {
-        return new[] {
+        var pages = new List<PluginPageInfo> {
             new PluginPageInfo {
                 Name = this.Name,
                 DisplayName = "Editor's Choice",
@@ -48,5 +54,11 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
                 EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.configPage.js", GetType().Namespace)
             }
         };
+        // The settings page fetches only the table for the viewer's language.
+        pages.AddRange(SettingsLanguages.Select(language => new PluginPageInfo {
+            Name = string.Format(CultureInfo.InvariantCulture, "EditorsChoice.Strings.{0}.json", language),
+            EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.Strings.{1}.json", GetType().Namespace, language)
+        }));
+        return pages;
     }
 }

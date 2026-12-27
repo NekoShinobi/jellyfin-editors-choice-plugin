@@ -21,6 +21,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Configuration\configPage.html" />
     <EmbeddedResource Include="Configuration\configPage.js" />
+    <EmbeddedResource Include="Configuration\Strings\*.json" />
     <EmbeddedResource Include="Api\client.js" />
     <!-- Splide 4.1.4, unmodified from the npm package. Served by the plugin so the banner
          never loads code from a CDN. LICENSE is kept with it as the MIT licence requires. -->
