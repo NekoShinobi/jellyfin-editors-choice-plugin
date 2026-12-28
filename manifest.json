@@ -9,6 +9,22 @@
     "imageUrl": "https://raw.githubusercontent.com/NekoShinobi/jellyfin-editors-choice-plugin/main/logo.png",
     "versions": [
       {
+        "changelog": "Merge pull request #11 from NekoShinobi/deps/bundle-updates\n\nchore(deps): update dependencies",
+        "targetAbi": "12.0.0.0",
+        "version": "2.0.0.57",
+        "sourceUrl": "https://github.com/NekoShinobi/jellyfin-editors-choice-plugin/releases/download/2.0.0.57/EditorsChoicePlugin_2.0.0.57.zip",
+        "checksum": "070CE3D5E160E47FB71B5743A32F2408",
+        "timestamp": "2026-12-28T18:23:52Z"
+      },
+      {
+        "changelog": "Merge pull request #11 from NekoShinobi/deps/bundle-updates\n\nchore(deps): update dependencies",
+        "targetAbi": "10.11.0.0",
+        "version": "1.5.2.57",
+        "sourceUrl": "https://github.com/NekoShinobi/jellyfin-editors-choice-plugin/releases/download/2.0.0.57/EditorsChoicePlugin_1.5.2.57.zip",
+        "checksum": "0726C1439A20E88949C27C8FE449F2DA",
+        "timestamp": "2026-12-28T18:23:52Z"
+      },
+      {
         "changelog": "Merge pull request #10 from NekoShinobi/agent/dotnet-claude-agent/28e179dccc1a\n\nRun the browser checks in CI",
         "targetAbi": "12.0.0.0",
         "version": "2.0.0.55",
