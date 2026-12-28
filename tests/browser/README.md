@@ -18,7 +18,7 @@ first after changing anything in `web/`.
 From the repository root, install the test dependencies outside the source tree:
 
 ```sh
-npm install --prefix /tmp/editors-choice-browser-tests playwright@1.63.0 @splidejs/splide@4.1.4 jquery@4.0.0
+npm install --prefix /tmp/editors-choice-browser-tests playwright@1.66.1 @splidejs/splide@4.1.4 jquery@4.1.0
 /tmp/editors-choice-browser-tests/node_modules/.bin/playwright install chromium
 NODE_PATH=/tmp/editors-choice-browser-tests/node_modules node tests/browser/presentation.cjs
 NODE_PATH=/tmp/editors-choice-browser-tests/node_modules node tests/browser/features.cjs
