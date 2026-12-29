@@ -51,6 +51,33 @@ public static class DirectScriptInjector
             return false;
         }
     }
+
+    /// <summary>
+    /// Removes this plugin's script tag from index.html, leaving everything else in the file as it is.
+    /// Never throws: the web folder can be read-only, and that must not stop an uninstall.
+    /// </summary>
+    public static void Remove(IApplicationPaths applicationPaths, ILogger logger)
+    {
+        if (string.IsNullOrWhiteSpace(applicationPaths.WebPath)) return;
+
+        string indexFile = Path.Combine(applicationPaths.WebPath, "index.html");
+
+        try
+        {
+            if (!File.Exists(indexFile)) return;
+
+            string indexContents = File.ReadAllText(indexFile);
+            string cleaned = ScriptMarkup.RemoveExisting(indexContents);
+            if (cleaned == indexContents) return;
+
+            File.WriteAllText(indexFile, cleaned);
+            logger.LogInformation("Removed Editors Choice client script from {IndexFile}.", indexFile);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to remove Editors Choice client script from {IndexFile}.", indexFile);
+        }
+    }
 }
 
 public static partial class ScriptMarkup

@@ -6,13 +6,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
-const client = fs.readFileSync(path.join(root, 'EditorsChoicePlugin/Api/client.js'), 'utf8');
+const clientScript = require('./client-script.cjs');
 const splideRoot = path.dirname(require.resolve('@splidejs/splide/package.json'));
 const errors = [];
 // A valid blurhash (from the blurhash README).
 const HASH = 'LEHV6nWB2yk8pyo0adR*.7kCMdnj';
 
-async function home(browser, data, { lang = 'en', tv = false, viewport = { width: 1440, height: 900 } } = {}) {
+async function home(browser, data, { lang = 'en', tv = false, viewport = { width: 1440, height: 900 }, before = '', copies = 1 } = {}) {
     const page = await browser.newPage({ viewport });
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -44,7 +44,8 @@ async function home(browser, data, { lang = 'en', tv = false, viewport = { width
         window.Splide = function (...args) { window.testSlider = new Original(...args); return window.testSlider; };
     }, { hash: HASH, ...data });
     const { hash, ...settings } = data;
-    await page.addScriptTag({ content: 'const editorsChoiceBootstrap = ' + JSON.stringify({ bannerHeight: 360, ...settings }) + ';\n' + client });
+    if (before) await page.addScriptTag({ content: before });
+    for (let copy = 0; copy < copies; copy++) await page.addScriptTag({ content: clientScript({ bannerHeight: 360, ...settings }) });
     await page.waitForSelector('.splide.is-initialized');
     return page;
 }
@@ -206,6 +207,26 @@ async function home(browser, data, { lang = 'en', tv = false, viewport = { width
             await page.close();
         }
         console.log('PASS parallax, dip, staggered, and iris transitions animate; iris clears the old text first');
+
+        // Another plugin's script may use the same names, and the page may hold two script tags.
+        page = await home(browser, {}, {
+            before: `const container = 'theirs'; const editorsChoiceBootstrap = 'theirs'; function setup() { return 'theirs'; }
+                window.clickListeners = 0;
+                const listen = document.body.addEventListener;
+                document.body.addEventListener = function (type, ...args) { if (type === 'click') clickListeners++; return listen.call(this, type, ...args); };
+                window.namesBefore = [...Object.getOwnPropertyNames(window), 'namesBefore', 'testSlider'];`,
+            copies: 2,
+        });
+        await page.waitForFunction(() => !document.querySelector('.editorsChoiceIsLoading'));
+        assert.deepEqual(await page.evaluate(() => ({
+            theirs: [container, editorsChoiceBootstrap, setup()],
+            added: Object.getOwnPropertyNames(window).filter(name => !namesBefore.includes(name)),
+            banners: document.querySelectorAll('.editorsChoiceContainer').length,
+            clickListeners,
+        })), { theirs: ['theirs', 'theirs', 'theirs'], added: ['editorsChoiceLoaded'], banners: 1, clickListeners: 1 });
+        await page.close();
+        console.log('PASS shares the page with same-named globals, adds one name, and ignores a second copy');
+
         assert.deepEqual(errors, []);
         console.log('PASS no page errors');
     } finally {

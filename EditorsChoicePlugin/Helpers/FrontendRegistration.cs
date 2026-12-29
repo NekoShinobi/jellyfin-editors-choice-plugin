@@ -45,4 +45,15 @@ public static class FrontendRegistration
                 return DirectScriptInjector.TryInject(applicationPaths, basePath, logger);
         }
     }
+
+    /// <summary>
+    /// Removes the frontend script from every injection method, since the configured one may have
+    /// changed since the script was registered.
+    /// </summary>
+    public static void Unregister(IApplicationPaths applicationPaths, ILogger logger)
+    {
+        FileTransformationRegistrar.Unregister(logger);
+        JavaScriptInjectorRegistrar.Unregister(logger);
+        DirectScriptInjector.Remove(applicationPaths, logger);
+    }
 }

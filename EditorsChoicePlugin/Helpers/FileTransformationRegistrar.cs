@@ -14,11 +14,7 @@ public static class FileTransformationRegistrar
     {
         try
         {
-            Assembly? assembly = AssemblyLoadContext.All
-                .SelectMany(context => context.Assemblies)
-                .FirstOrDefault(candidate =>
-                    candidate.FullName?.Contains(".FileTransformation", StringComparison.OrdinalIgnoreCase) ?? false);
-
+            Assembly? assembly = FindAssembly();
             if (assembly is null)
             {
                 logger.LogDebug("File Transformation plugin was not found.");
@@ -58,4 +54,24 @@ public static class FileTransformationRegistrar
             return false;
         }
     }
+
+    /// <summary>Undoes <see cref="TryRegister"/> when File Transformation is installed. Never throws.</summary>
+    public static void Unregister(ILogger logger)
+    {
+        try
+        {
+            FindAssembly()?.GetType(PluginInterfaceTypeName)
+                ?.GetMethod("RemoveTransformation", [typeof(Guid)])
+                ?.Invoke(null, [Guid.Parse(TransformationId)]);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to unregister Editors Choice from File Transformation.");
+        }
+    }
+
+    private static Assembly? FindAssembly() => AssemblyLoadContext.All
+        .SelectMany(context => context.Assemblies)
+        .FirstOrDefault(candidate =>
+            candidate.FullName?.Contains(".FileTransformation", StringComparison.OrdinalIgnoreCase) ?? false);
 }

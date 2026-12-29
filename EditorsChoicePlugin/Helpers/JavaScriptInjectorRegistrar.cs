@@ -23,11 +23,7 @@ public static class JavaScriptInjectorRegistrar
                 return false;
             }
 
-            Assembly? assembly = AssemblyLoadContext.All
-                .SelectMany(context => context.Assemblies)
-                .FirstOrDefault(candidate =>
-                    candidate.FullName?.Contains(AssemblyName, StringComparison.OrdinalIgnoreCase) ?? false);
-
+            Assembly? assembly = FindAssembly();
             if (assembly is null)
             {
                 logger.LogDebug("JavaScript Injector plugin was not found.");
@@ -70,6 +66,26 @@ public static class JavaScriptInjectorRegistrar
             return false;
         }
     }
+
+    /// <summary>Undoes <see cref="TryRegister"/> when JavaScript Injector is installed. Never throws.</summary>
+    public static void Unregister(ILogger logger)
+    {
+        try
+        {
+            FindAssembly()?.GetType(PluginInterfaceTypeName)
+                ?.GetMethod("UnregisterScript", [typeof(string)])
+                ?.Invoke(null, [ScriptId]);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to unregister Editors Choice from JavaScript Injector.");
+        }
+    }
+
+    private static Assembly? FindAssembly() => AssemblyLoadContext.All
+        .SelectMany(context => context.Assemblies)
+        .FirstOrDefault(candidate =>
+            candidate.FullName?.Contains(AssemblyName, StringComparison.OrdinalIgnoreCase) ?? false);
 
     public static string BuildLoaderScript(string basePath)
     {

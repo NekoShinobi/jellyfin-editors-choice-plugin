@@ -79,7 +79,8 @@ public class EditorsChoiceActivityController : ControllerBase
             using var reader = new StreamReader(scriptStream);
             var bootstrap = JsonSerializer.Serialize(BannerSettings.Create(_config));
             Response.Headers.CacheControl = "no-store";
-            return Content("const editorsChoiceBootstrap = " + bootstrap + ";\n" + reader.ReadToEnd(), "application/javascript");
+            // Wrapped so the settings are not a global name that another script could also declare.
+            return Content("(() => {\nconst editorsChoiceBootstrap = " + bootstrap + ";\n" + reader.ReadToEnd() + "})();\n", "application/javascript");
         }
 
         return NotFound();

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const settingsScript = require('./settings-script.cjs');
-const client = fs.readFileSync(path.join(root, 'EditorsChoicePlugin/Api/client.js'), 'utf8');
+const clientScript = require('./client-script.cjs');
 const splideRoot = path.dirname(require.resolve('@splidejs/splide/package.json'));
 const errors = [];
 
@@ -26,7 +26,7 @@ async function home(browser, data = {}, options = {}) {
         }
         if (/\/splide\.min\.(js|css)$/.test(url)) page.libraryRequests.push(url);
         if (options.scriptUrl && url === options.scriptUrl) {
-            return route.fulfill({ contentType: 'application/javascript', body: "const editorsChoiceBootstrap = " + JSON.stringify({ bannerHeight: 360, ...data }) + ";\n" + client });
+            return route.fulfill({ contentType: 'application/javascript', body: clientScript({ bannerHeight: 360, ...data }) });
         }
         if (url.endsWith('/splide.min.js')) {
             if (options.failLibrary && libraryAttempts++ === 0) return route.abort();
@@ -62,7 +62,7 @@ async function home(browser, data = {}, options = {}) {
         if (Original) window.Splide = function (...args) { window.testSlider = new Original(...args); return window.testSlider; };
     }, { data, options });
     if (options.scriptUrl) await page.addScriptTag({ url: options.scriptUrl });
-    else await page.addScriptTag({ content: "const editorsChoiceBootstrap = " + JSON.stringify({ bannerHeight: 360, ...data }) + ";\n" + client });
+    else await page.addScriptTag({ content: clientScript({ bannerHeight: 360, ...data }) });
     if (options.defer || options.fail || options.failLibrary || data.favourites?.length === 0) return page;
     await page.waitForSelector('.editorsChoiceAdded .splide.is-initialized');
     await page.waitForFunction(() => !document.querySelector('.editorsChoiceIsLoading'));
