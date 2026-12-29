@@ -3377,9 +3377,12 @@ ${data.heroCustomCss}
       if (currentUser.isEditor) Dashboard.confirm(getLocalizedString("editorNotice"));
     });
   }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initializeEditorsChoice, { once: true });
-  } else {
-    initializeEditorsChoice();
+  if (!window.editorsChoiceLoaded) {
+    window.editorsChoiceLoaded = true;
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initializeEditorsChoice, { once: true });
+    } else {
+      initializeEditorsChoice();
+    }
   }
 })();

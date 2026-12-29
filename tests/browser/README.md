@@ -7,7 +7,8 @@ motion, dimming, video suppression, font choices, settings validation/save/reloa
 hydration, empty results, and error recovery. They also check that Splide loads from
 the plugin, with or without a base path, and that nothing is requested from a CDN. `features.cjs` covers blurhash
 placeholders, carousel labels, keyboard and TV remote navigation, neighbour
-preloading, translations, and the editor reminder. `settings-transfer.cjs` covers
+preloading, translations, the editor reminder, and sharing the page with scripts that
+use the same global names. `settings-transfer.cjs` covers
 exporting and importing settings as JSON. `settings-translations.cjs` opens the
 settings page in every translated language and fails on any English text left on
 the page, including text written by the page's script.

@@ -71,8 +71,13 @@ function initializeEditorsChoice() {
     });
 }
 
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initializeEditorsChoice, { once: true });
-} else {
-    initializeEditorsChoice();
+// The page can end up with two script tags, such as a manual one next to an injected one.
+// Only the first copy may watch the page and listen for clicks.
+if (!window.editorsChoiceLoaded) {
+    window.editorsChoiceLoaded = true;
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializeEditorsChoice, { once: true });
+    } else {
+        initializeEditorsChoice();
+    }
 }

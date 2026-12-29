@@ -1,5 +1,6 @@
 using MediaBrowser.Common.Plugins;
 using EditorsChoicePlugin.Configuration;
+using EditorsChoicePlugin.Helpers;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Model.Serialization;
@@ -37,6 +38,13 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     /// with translatedLanguages in web/settings/i18n.js.
     /// </summary>
     public static IReadOnlyList<string> SettingsLanguages { get; } = ["de", "es", "fr", "it", "ja", "pt", "ru", "zh"];
+
+    /// <inheritdoc />
+    public override void OnUninstalling()
+    {
+        FrontendRegistration.Unregister(ApplicationPaths, _logger);
+        base.OnUninstalling();
+    }
 
     public IEnumerable<PluginPageInfo> GetPages()
     {

@@ -56,6 +56,17 @@ public class VendorAssetTests
         Assert.Contains("Naotoshi Fujita", licence);
     }
 
+    [Fact]
+    public void ServesTheClientScriptWithItsSettingsInsideOneFunction()
+    {
+        var result = Assert.IsType<ContentResult>(CreateController().GetClientScript());
+
+        Assert.Equal("application/javascript", result.ContentType);
+        // tests/browser/client-script.cjs builds the script the same way.
+        Assert.StartsWith("(() => {\nconst editorsChoiceBootstrap = {", result.Content);
+        Assert.EndsWith("})();\n})();\n", result.Content);
+    }
+
     private static string Sha256(Stream stream)
     {
         using (stream) return Convert.ToHexStringLower(SHA256.HashData(stream));

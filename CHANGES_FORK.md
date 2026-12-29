@@ -104,6 +104,10 @@ some of the same titles after a refresh, especially with small eligible librarie
   identify prior versions during upgrades. This does not force-delete folders or
   override filesystem permissions.
 - Preserve automatic frontend injection and manual injection options.
+- Keep the banner script's names out of the page's global scope, so it can't clash
+  with Jellyfin or other plugins.
+- Uninstalling removes the plugin's script from `index.html`, File Transformation,
+  and JavaScript Injector. Other scripts in `index.html` are left alone.
 
 ## Verification
 

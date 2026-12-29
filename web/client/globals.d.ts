@@ -1,8 +1,16 @@
 // Globals the banner uses from Jellyfin's web client, the plugin's script endpoint,
 // and the bundled Splide carousel. Only the members the banner calls are declared.
 
-/** Prepended by EditorsChoiceActivityController.GetClientScript; absent in an inline copy. */
+/**
+ * Declared by EditorsChoiceActivityController.GetClientScript in a function around the
+ * script, so it is not a real global; absent in an inline copy.
+ */
 declare const editorsChoiceBootstrap: BannerSettings | undefined;
+
+interface Window {
+    /** Set by the first copy of the script to run. The only global name the banner adds. */
+    editorsChoiceLoaded?: boolean;
+}
 
 /** Jellyfin's API client for the signed-in server. */
 declare var ApiClient: JellyfinApiClient;
